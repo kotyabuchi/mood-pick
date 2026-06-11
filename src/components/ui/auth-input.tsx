@@ -61,7 +61,7 @@ export function AuthInput({
             data-testid="password-toggle"
             className="absolute right-3 top-1/2 -translate-y-1/2 text-text-disabled hover:text-text-secondary transition-colors"
           >
-                {showPassword ? <EyeSlashIcon size={20} /> : <EyeIcon size={20} />}
+            {showPassword ? <EyeSlashIcon size={20} /> : <EyeIcon size={20} />}
           </button>
         )}
       </div>

@@ -21,7 +21,8 @@
       "mcp__supabase__execute_sql",
       "WebFetch(domain:vercel.com)",
       "Bash(vercel:*)",
-      "Bash(npx playwright:*)"
+      "Bash(npx playwright:*)",
+      "mcp__5d6a6bb0-58e9-4bf7-829b-c66a588520e1__get_runtime_logs"
     ]
   }
 }

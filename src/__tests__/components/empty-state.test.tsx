@@ -1,5 +1,5 @@
-import { render, screen } from '@testing-library/react';
 import { WarningCircleIcon } from '@phosphor-icons/react/ssr';
+import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import { EmptyState } from '@/components/ui/empty-state';

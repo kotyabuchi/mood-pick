@@ -1,7 +1,7 @@
 'use client';
 
-import * as Dialog from '@radix-ui/react-dialog';
 import { XIcon } from '@phosphor-icons/react/ssr';
+import * as Dialog from '@radix-ui/react-dialog';
 
 import { cn } from '@/lib/cn';
 
