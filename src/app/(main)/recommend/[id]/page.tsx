@@ -1,7 +1,11 @@
 'use client';
 
 import { useCallback, useMemo, useState } from 'react';
-import { CheckIcon, SpinnerGapIcon, UsersIcon } from '@phosphor-icons/react/ssr';
+import {
+  CheckIcon,
+  SpinnerGapIcon,
+  UsersIcon,
+} from '@phosphor-icons/react/ssr';
 import { useParams, useRouter } from 'next/navigation';
 
 import { EmptyState } from '@/components/ui/empty-state';

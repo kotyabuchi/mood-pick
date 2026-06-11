@@ -1,10 +1,7 @@
 'use client';
 
 import { useCallback, useState } from 'react';
-import {
-  MagnifyingGlassIcon,
-  XCircleIcon,
-} from '@phosphor-icons/react/ssr';
+import { MagnifyingGlassIcon, XCircleIcon } from '@phosphor-icons/react/ssr';
 import { useRouter } from 'next/navigation';
 
 import { AddToWatchlistDialog } from '@/components/ui/add-to-watchlist-dialog';
@@ -80,7 +77,10 @@ export default function SearchPage() {
       {/* 検索入力 */}
       <div className="px-4 pt-4 pb-2 lg:px-0 lg:pt-6">
         <div className="flex items-center bg-surface-light rounded-lg px-3 py-2.5">
-          <MagnifyingGlassIcon size={20} className="text-text-disabled shrink-0" />
+          <MagnifyingGlassIcon
+            size={20}
+            className="text-text-disabled shrink-0"
+          />
           <input
             type="text"
             className="flex-1 ml-2 bg-transparent text-sm text-text-primary placeholder:text-text-disabled outline-none"

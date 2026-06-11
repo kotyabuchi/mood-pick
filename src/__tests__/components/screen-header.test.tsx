@@ -1,5 +1,5 @@
-import { fireEvent, render, screen } from '@testing-library/react';
 import { GearIcon } from '@phosphor-icons/react/ssr';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { ScreenHeader } from '@/components/ui/screen-header';

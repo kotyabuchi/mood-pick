@@ -1,8 +1,8 @@
 'use client';
 
-import type { ComponentType } from 'react';
-
 import { cn } from '@/lib/cn';
+
+import type { ComponentType } from 'react';
 
 type IconComponent = ComponentType<{
   size?: string | number;

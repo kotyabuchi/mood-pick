@@ -27,8 +27,18 @@ export const Colors = {
 } as const;
 
 export const Moods = [
-  { id: 'excited', icon: LightningIcon, label: '興奮したい', shortLabel: '興奮' },
-  { id: 'sad', icon: HeartBreakIcon, label: '切ない気分', shortLabel: '切ない' },
+  {
+    id: 'excited',
+    icon: LightningIcon,
+    label: '興奮したい',
+    shortLabel: '興奮',
+  },
+  {
+    id: 'sad',
+    icon: HeartBreakIcon,
+    label: '切ない気分',
+    shortLabel: '切ない',
+  },
   { id: 'funny', icon: SmileyIcon, label: '笑いたい', shortLabel: '笑い' },
   { id: 'think', icon: BrainIcon, label: '考えたい', shortLabel: '思考' },
   {

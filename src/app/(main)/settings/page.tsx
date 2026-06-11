@@ -1,9 +1,9 @@
 'use client';
 
 import { useState } from 'react';
+import { CaretRightIcon } from '@phosphor-icons/react/ssr';
 import * as AlertDialog from '@radix-ui/react-alert-dialog';
 import * as Switch from '@radix-ui/react-switch';
-import { CaretRightIcon } from '@phosphor-icons/react/ssr';
 import { useRouter } from 'next/navigation';
 
 import { ScreenHeader } from '@/components/ui/screen-header';
