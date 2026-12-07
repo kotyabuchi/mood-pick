@@ -1,16 +1,17 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { MagnifyingGlassIcon, XCircleIcon } from '@phosphor-icons/react/ssr';
-import { useRouter } from 'next/navigation';
+import { m } from 'motion/react';
+import { useRouter, useSearchParams } from 'next/navigation';
 
 import { AddToWatchlistDialog } from '@/components/ui/add-to-watchlist-dialog';
 import { AttentionChip } from '@/components/ui/attention-chip';
 import { ContentCard } from '@/components/ui/content-card';
 import { DurationChip } from '@/components/ui/duration-chip';
 import { EmptyState } from '@/components/ui/empty-state';
+import { FadeInItem } from '@/components/ui/fade-in-item';
 import { MoodChip } from '@/components/ui/mood-chip';
-import { SectionDivider } from '@/components/ui/section-divider';
 import { ContentCardSkeleton, FORCE_SKELETON } from '@/components/ui/skeletons';
 import { AttentionLevels, Durations, Moods } from '@/constants/theme';
 import { useDebounce } from '@/hooks/use-debounce';
@@ -19,9 +20,11 @@ import { cn } from '@/lib/cn';
 
 import type { AttentionLevelId, Content, DurationId, MoodId } from '@/types';
 
-export default function SearchPage() {
+function SearchContent() {
   const router = useRouter();
 
+  const searchParams = useSearchParams();
+  const searchInputRef = useRef<HTMLInputElement>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedMoods, setSelectedMoods] = useState<MoodId[]>([]);
   const [selectedDuration, setSelectedDuration] = useState<DurationId | null>(
@@ -33,6 +36,12 @@ export default function SearchPage() {
   const [addDialogContent, setAddDialogContent] = useState<Content | null>(
     null,
   );
+
+  // クイック操作「見たいに追加」から来たときはタイトル検索に入力を合わせる
+  const focusTitle = searchParams.get('focus') === 'title';
+  useEffect(() => {
+    if (focusTitle) searchInputRef.current?.focus();
+  }, [focusTitle]);
 
   const debouncedQuery = useDebounce(searchQuery, 300);
   const isTextMode = searchQuery.length > 0;
@@ -75,14 +84,16 @@ export default function SearchPage() {
   return (
     <div className="max-w-4xl mx-auto relative min-h-screen">
       {/* 検索入力 */}
-      <div className="px-4 pt-4 pb-2 lg:px-0 lg:pt-6">
-        <div className="flex items-center bg-surface-light rounded-lg px-3 py-2.5">
+      <div className="px-5 pt-5 pb-2 lg:px-0 lg:pt-6">
+        <div className="flex items-center h-12 rounded-sm border border-border bg-surface px-3 focus-within:border-gold transition-colors">
           <MagnifyingGlassIcon
             size={20}
             className="text-text-disabled shrink-0"
           />
           <input
+            ref={searchInputRef}
             type="text"
+            aria-label="タイトルで探す"
             className="flex-1 ml-2 bg-transparent text-sm text-text-primary placeholder:text-text-disabled outline-none"
             placeholder="タイトルで探す..."
             value={searchQuery}
@@ -135,29 +146,45 @@ export default function SearchPage() {
           ))}
         </div>
       ) : (
-        <div className="px-4 pb-24 lg:px-0">
-          <SectionDivider label="または" />
+        <div className="flex flex-col gap-6 px-5 pt-4 pb-6 lg:px-0">
+          <div>
+            <p className="mb-1 font-mono text-[11px] tracking-[0.2em] text-gold">
+              TONIGHT&apos;S PROGRAM
+            </p>
+            <m.h1
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45 }}
+              className="font-serif font-extrabold text-[28px] text-text-primary"
+            >
+              どんな気分？
+            </m.h1>
+          </div>
 
-          <div className="mt-2">
-            <h2 className="text-lg font-bold text-text-primary mb-3">気分</h2>
+          <FadeInItem index={1}>
+            <h2 className="mb-3 text-[13px] font-bold text-text-primary">
+              <span className="font-mono text-gold">01 </span>気分
+              <span className="font-normal text-text-secondary">
+                {' '}
+                · いくつでも
+              </span>
+            </h2>
             <div className="flex flex-wrap gap-2">
               {Moods.map((mood) => (
                 <MoodChip
                   key={mood.id}
-                  mood={{
-                    id: mood.id,
-                    icon: mood.icon,
-                    label: mood.shortLabel,
-                  }}
+                  mood={{ id: mood.id, label: mood.label }}
                   selected={selectedMoods.includes(mood.id as MoodId)}
                   onPress={() => handleMoodToggle(mood.id as MoodId)}
                 />
               ))}
             </div>
-          </div>
+          </FadeInItem>
 
-          <div className="mt-6">
-            <h2 className="text-lg font-bold text-text-primary mb-3">時間</h2>
+          <FadeInItem index={2}>
+            <h2 className="mb-3 text-[13px] font-bold text-text-primary">
+              <span className="font-mono text-gold">02 </span>使える時間
+            </h2>
             <div className="flex flex-wrap gap-2">
               {Durations.map((d) => (
                 <DurationChip
@@ -168,10 +195,12 @@ export default function SearchPage() {
                 />
               ))}
             </div>
-          </div>
+          </FadeInItem>
 
-          <div className="mt-6">
-            <h2 className="text-lg font-bold text-text-primary mb-3">集中度</h2>
+          <FadeInItem index={3}>
+            <h2 className="mb-3 text-[13px] font-bold text-text-primary">
+              <span className="font-mono text-gold">03 </span>集中度
+            </h2>
             <div className="flex flex-wrap gap-2">
               {AttentionLevels.map((a) => (
                 <AttentionChip
@@ -184,26 +213,27 @@ export default function SearchPage() {
                 />
               ))}
             </div>
-          </div>
+          </FadeInItem>
         </div>
       )}
 
       {/* 検索ボタン（気分モード時のみ） */}
       {!isTextMode && (
-        <div className="fixed bottom-16 lg:bottom-0 left-0 right-0 px-4 pb-4 pt-2 bg-background lg:sticky lg:px-0">
-          <button
+        <div className="px-5 pb-4 lg:px-0">
+          <m.button
             type="button"
             onClick={handleSearch}
             disabled={!hasAnyFilter}
+            whileTap={hasAnyFilter ? { scale: 0.98 } : undefined}
             className={cn(
-              'w-full py-3 rounded-lg text-sm font-semibold transition-colors',
+              'w-full h-14 rounded-sm text-base font-bold tracking-wider transition-colors',
               hasAnyFilter
-                ? 'bg-accent text-white hover:bg-accent-hover'
+                ? 'bg-accent text-on-accent hover:bg-accent-hover'
                 : 'bg-surface-light text-text-disabled cursor-not-allowed',
             )}
           >
-            作品を探す
-          </button>
+            見たいリストから探す
+          </m.button>
         </div>
       )}
 
@@ -213,5 +243,13 @@ export default function SearchPage() {
         content={addDialogContent}
       />
     </div>
+  );
+}
+
+export default function SearchPage() {
+  return (
+    <Suspense>
+      <SearchContent />
+    </Suspense>
   );
 }

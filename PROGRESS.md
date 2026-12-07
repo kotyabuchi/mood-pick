@@ -182,6 +182,19 @@ Phase 1 の前提条件。
 - [ ] フィードのコメント機能 (`comments` テーブル + UI)
 - [ ] 通知設定の細かい ON/OFF (配信終了/フォロー/おすすめ 個別切り替え) — `profiles` or `notification_settings` テーブル
 
+## デザイン刷新: シネマチケット
+
+デザイン案: Claude Artifact「MoodPick デザイン刷新案 v1」(劇場の暗がり + 生成りの紙のチケット)。DB移行とは独立した UI のみの変更。
+
+- [x] テーマトークン差し替え (background #1E1B18 / paper #EFE6D2 / accent 臙脂 #8E2F35 / gold #C9A76A / 気分のインク色)
+- [x] フォント: Shippori Mincho B1 (見出し) / Noto Sans JP (本文) / IBM Plex Mono (数字・英字)
+- [x] Radix UI → Ark UI (Drawer / Tabs / Switch / Dialog)。ボトムシートはハンドルでもシート全体でもスワイプで閉じる
+- [x] アニメーション: Motion (`motion/react`, LazyMotion + domMax)。`prefers-reduced-motion` を尊重
+- [x] 主要アクション (今すぐ見る・見たいに追加) で半券がちぎれて落ちる演出 + ADMITTED スタンプ (`src/components/ticket/`)
+- [x] ボトムナビ: 浮いたカプセル + クイック操作ボタン。スクロールで縮む。通知・プロフィールはヘッダーへ
+- [x] ホーム・結果・詳細・リスト・探す・フィードに適用
+- [ ] 残り: プロフィール・通知・つながり・設定・認証画面の細部 (トークン差し替えで色は追従済み)
+
 ## Fix
 
 ### テキスト検索結果の既登録状態が反映されない

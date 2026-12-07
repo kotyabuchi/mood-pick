@@ -27,8 +27,8 @@ export function EmptyState({
 }: EmptyStateProps) {
   return (
     <div className="flex flex-col items-center justify-center py-12 px-8">
-      <Icon size={48} className="text-text-disabled" />
-      <h3 className="text-lg font-bold text-text-primary mt-4 text-center">
+      <Icon size={48} className="text-gold/70" />
+      <h3 className="font-serif font-extrabold text-xl text-text-primary mt-4 text-center">
         {title}
       </h3>
       {description && (
@@ -39,7 +39,7 @@ export function EmptyState({
       {action && (
         <Link
           href={action.href}
-          className="mt-4 px-6 py-2 bg-accent text-white text-sm font-semibold rounded-lg hover:bg-accent-hover transition-colors"
+          className="mt-4 px-6 py-2 bg-accent text-on-accent text-sm font-semibold rounded-sm hover:bg-accent-hover transition-colors"
         >
           {action.label}
         </Link>

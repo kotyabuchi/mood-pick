@@ -35,7 +35,7 @@ export default function LoginPage() {
 
   return (
     <>
-      <h1 className="text-3xl font-bold text-accent text-center mb-12">
+      <h1 className="text-3xl font-bold text-gold text-center mb-12">
         MoodPick
       </h1>
 

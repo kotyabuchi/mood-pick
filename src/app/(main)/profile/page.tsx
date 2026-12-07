@@ -84,7 +84,7 @@ export default function ProfilePage() {
         </Link>
 
         {/* Stats */}
-        <div className="bg-surface rounded-lg mx-4 p-4 mb-4 lg:mx-0">
+        <div className="bg-surface rounded-sm mx-4 p-4 mb-4 lg:mx-0">
           <div className="flex justify-around mb-3">
             <div className="flex flex-col items-center">
               <span className="text-xl font-bold text-text-primary">

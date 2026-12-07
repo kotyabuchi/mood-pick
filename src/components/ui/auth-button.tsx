@@ -30,11 +30,11 @@ export function AuthButton({
       disabled={isDisabled}
       data-testid="auth-button"
       className={cn(
-        'w-full py-4 rounded-lg flex items-center justify-center font-bold text-sm transition-colors',
+        'w-full py-4 rounded-sm flex items-center justify-center font-bold text-sm transition-colors',
         variant === 'primary'
           ? isDisabled
-            ? 'bg-accent/50 text-white cursor-not-allowed'
-            : 'bg-accent text-white hover:bg-accent-hover'
+            ? 'bg-accent/50 text-on-accent cursor-not-allowed'
+            : 'bg-accent text-on-accent hover:bg-accent-hover'
           : isDisabled
             ? 'border border-text-secondary/50 text-text-primary/50 cursor-not-allowed'
             : 'border border-text-secondary text-text-primary hover:bg-surface-light',

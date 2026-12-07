@@ -1,5 +1,9 @@
 'use client';
 
+import { CheckIcon } from '@phosphor-icons/react/ssr';
+import { m } from 'motion/react';
+
+import { MoodColors } from '@/constants/theme';
 import { cn } from '@/lib/cn';
 
 import type { ComponentType } from 'react';
@@ -11,26 +15,76 @@ type IconComponent = ComponentType<{
 }>;
 
 interface MoodChipProps {
-  mood: { id: string; icon: IconComponent; label: string };
+  mood: { id: string; icon?: IconComponent; label: string };
   selected: boolean;
   onPress: () => void;
+  /**
+   * paper: 紙の上 (シート内)。インク色のスタンプ風
+   * dark: 劇場の暗地の上。選ぶと紙色に反転する
+   */
+  tone?: 'paper' | 'dark';
 }
 
-export function MoodChip({ mood, selected, onPress }: MoodChipProps) {
-  const Icon = mood.icon;
+function moodColor(id: string): string {
+  return id in MoodColors
+    ? MoodColors[id as keyof typeof MoodColors]
+    : 'currentColor';
+}
+
+/** 気分タグ。インクのスタンプのような見た目で、押すと少し沈む */
+export function MoodChip({
+  mood,
+  selected,
+  onPress,
+  tone = 'dark',
+}: MoodChipProps) {
+  const color = moodColor(mood.id);
+
+  if (tone === 'paper') {
+    return (
+      <m.button
+        type="button"
+        onClick={onPress}
+        aria-pressed={selected}
+        whileTap={{ scale: 0.94, rotate: -2 }}
+        style={{
+          borderColor: color,
+          backgroundColor: selected ? color : 'transparent',
+          color: selected ? '#F4ECDA' : color,
+        }}
+        className="h-10 px-3.5 border-2 rounded-[3px] font-serif font-extrabold text-[15px] transition-colors"
+      >
+        {mood.label}
+      </m.button>
+    );
+  }
+
   return (
-    <button
+    <m.button
       type="button"
       onClick={onPress}
+      aria-pressed={selected}
+      whileTap={{ scale: 0.95 }}
+      style={selected ? { color } : undefined}
       className={cn(
-        'inline-flex items-center rounded-full px-2 py-1 border text-xs font-semibold transition-colors',
+        'inline-flex items-center gap-2 h-11 px-3.5 rounded-[3px] border text-sm font-bold transition-colors',
         selected
-          ? 'bg-accent-subtle border-accent text-accent'
-          : 'bg-surface-light border-border text-text-secondary hover:border-text-secondary',
+          ? 'bg-paper border-paper font-serif font-extrabold'
+          : 'border-border text-text-primary hover:border-text-secondary',
       )}
     >
-      <Icon size={14} className="mr-1" aria-hidden="true" />
+      {selected ? (
+        <CheckIcon size={14} weight="bold" aria-hidden="true" />
+      ) : (
+        <span
+          aria-hidden="true"
+          className="w-[7px] h-[7px] rounded-full shadow-[0_0_0_2px_var(--color-paper)]"
+          style={{ backgroundColor: color }}
+        />
+      )}
       {mood.label}
-    </button>
+    </m.button>
   );
 }
+
+export type { MoodChipProps };

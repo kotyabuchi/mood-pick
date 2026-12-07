@@ -1,27 +1,59 @@
 @import "tailwindcss";
 
+/*
+ * シネマチケット
+ * 劇場の暗がり (#1E1B18) の上に、生成りの紙のチケット (#EFE6D2) を置く配色。
+ * accent は臙脂 (塗り)、暗地の上の強調は金 (文字・線) を使う。
+ */
 @theme {
-  --color-background: #0d0d0d;
-  --color-surface: #1a1a1a;
-  --color-surface-light: #262626;
-  --color-border: #333333;
+  /* 劇場 (暗地) */
+  --color-background: #1e1b18;
+  --color-surface: #2a2622;
+  --color-surface-light: #342f29;
+  --color-border: #4a433a;
 
-  --color-text-primary: #ffffff;
-  --color-text-secondary: #a3a3a3;
-  --color-text-disabled: #666666;
+  --color-text-primary: #ede5d3;
+  --color-text-secondary: #a79e8f;
+  --color-text-disabled: #7d7366;
 
-  --color-accent: #ff6b00;
-  --color-accent-hover: #ff8533;
-  --color-accent-subtle: rgba(255, 107, 0, 0.125);
+  /* 臙脂 (主要アクションの塗り) */
+  --color-accent: #8e2f35;
+  --color-accent-hover: #a3393f;
+  --color-accent-subtle: rgba(142, 47, 53, 0.2);
+  --color-on-accent: #f4ecda;
 
-  --color-success: #22c55e;
-  --color-warning: #fbbf24;
-  --color-error: #ef4444;
-  --color-info: #3b82f6;
+  /* 金 (暗地の上の強調) */
+  --color-gold: #c9a76a;
+  --color-gold-light: #e0c48e;
+  --color-gold-subtle: rgba(201, 167, 106, 0.14);
+
+  /* 紙 (チケット) */
+  --color-paper: #efe6d2;
+  --color-paper-light: #f7f1e3;
+  --color-paper-line: #cdbf9f;
+  --color-perforation: #b8aa8c;
+  --color-ink: #2b2622;
+  --color-ink-muted: #6b6157;
+
+  /* 気分 (スタンプのインク色) */
+  --color-mood-excited: #a9483a;
+  --color-mood-sad: #4e5f80;
+  --color-mood-funny: #82630f;
+  --color-mood-think: #2f6a63;
+  --color-mood-chill: #566c43;
+
+  --color-success: #6f8f5a;
+  --color-warning: #c9a76a;
+  --color-error: #d9695f;
+  --color-info: #7d8fb3;
 
   --font-sans:
-    "Inter", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP",
+    var(--font-noto-sans-jp), "Hiragino Sans", "Hiragino Kaku Gothic ProN",
     sans-serif;
+  --font-serif: var(--font-shippori), "Hiragino Mincho ProN", serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+
+  --ease-ticket: cubic-bezier(0.3, 0.7, 0.2, 1);
 }
 
 body {
@@ -30,7 +62,7 @@ body {
 }
 
 *:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--color-gold);
   outline-offset: 2px;
 }
 
@@ -50,4 +82,134 @@ body {
 
 ::-webkit-scrollbar-thumb:hover {
   background: var(--color-text-disabled);
+}
+
+/* 紙 (チケット) の上では文字色・線色を墨系に切り替える */
+.theme-paper {
+  --color-text-primary: var(--color-ink);
+  --color-text-secondary: var(--color-ink-muted);
+  --color-text-disabled: #8a7f72;
+  --color-border: var(--color-paper-line);
+  --color-surface: var(--color-paper-light);
+  --color-surface-light: var(--color-paper-light);
+  --color-gold: var(--color-accent);
+  --color-gold-light: var(--color-accent-hover);
+  --color-gold-subtle: rgba(142, 47, 53, 0.1);
+  --color-error: #a4372f;
+  --notch-bg: var(--color-background);
+  color: var(--color-ink);
+}
+
+/* ===== Drawer (Ark UI) ===== */
+
+[data-scope="drawer"][data-part="backdrop"] {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(10, 8, 6, 0.6);
+  opacity: calc(1 - var(--drawer-swipe-progress, 0));
+  transition: opacity 360ms var(--ease-ticket);
+}
+
+[data-scope="drawer"][data-part="backdrop"][data-swiping] {
+  transition-duration: 0ms;
+}
+
+[data-scope="drawer"][data-part="backdrop"][data-state="open"] {
+  animation: drawer-fade-in 360ms var(--ease-ticket);
+}
+
+[data-scope="drawer"][data-part="backdrop"][data-state="closed"] {
+  animation: drawer-fade-out 280ms ease-in forwards;
+}
+
+[data-scope="drawer"][data-part="positioner"] {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 61;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+[data-scope="drawer"][data-part="content"] {
+  pointer-events: auto;
+  transition: transform 360ms var(--ease-ticket);
+}
+
+[data-scope="drawer"][data-part="content"][data-state="open"] {
+  animation: drawer-slide-in 420ms var(--ease-ticket);
+}
+
+[data-scope="drawer"][data-part="content"][data-state="closed"] {
+  animation: drawer-slide-out 300ms cubic-bezier(0.5, 0, 0.75, 0) forwards;
+}
+
+@keyframes drawer-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes drawer-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes drawer-slide-in {
+  from {
+    translate: 0 100%;
+  }
+  to {
+    translate: 0 0;
+  }
+}
+
+@keyframes drawer-slide-out {
+  to {
+    translate: 0 100%;
+  }
+}
+
+/* ===== Dialog (Ark UI) ===== */
+
+[data-scope="dialog"][data-part="backdrop"][data-state="open"] {
+  animation: drawer-fade-in 240ms ease-out;
+}
+
+[data-scope="dialog"][data-part="backdrop"][data-state="closed"] {
+  animation: drawer-fade-out 200ms ease-in forwards;
+}
+
+[data-scope="dialog"][data-part="content"][data-state="open"] {
+  animation: dialog-pop-in 320ms var(--ease-ticket);
+}
+
+[data-scope="dialog"][data-part="content"][data-state="closed"] {
+  animation: drawer-fade-out 180ms ease-in forwards;
+}
+
+@keyframes dialog-pop-in {
+  from {
+    opacity: 0;
+    scale: 0.94;
+  }
+}
+
+/* ===== チケットのミシン目の切り欠き ===== */
+
+.ticket-notch {
+  position: absolute;
+  border-radius: 9999px;
+  background: var(--notch-bg, var(--color-background));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-scope="drawer"][data-part="content"],
+  [data-scope="drawer"][data-part="backdrop"],
+  [data-scope="dialog"][data-part="content"],
+  [data-scope="dialog"][data-part="backdrop"] {
+    animation-duration: 1ms;
+  }
 }

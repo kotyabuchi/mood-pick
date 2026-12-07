@@ -16,7 +16,7 @@ export function Skeleton({ className }: SkeletonProps) {
 function PosterCardSkeleton() {
   return (
     <div className="min-w-0">
-      <div className="aspect-[2/3] bg-surface-light rounded-lg" />
+      <div className="aspect-[2/3] bg-surface-light rounded-sm" />
       <div className="h-3 w-3/4 bg-surface-light rounded mt-2" />
     </div>
   );
@@ -55,7 +55,7 @@ export function HomePageSkeleton() {
 
 function HorizontalCardSkeleton() {
   return (
-    <div className="bg-surface rounded-lg p-2">
+    <div className="bg-surface rounded-sm p-2">
       <div className="flex gap-3">
         <div className="w-20 h-[120px] bg-surface-light rounded shrink-0" />
         <div className="flex-1 flex flex-col justify-between">
@@ -88,7 +88,7 @@ export function ListPageSkeleton() {
     <div className="animate-pulse" data-testid="skeleton">
       {/* Tab bar */}
       <div className="px-4 mb-4 lg:px-0">
-        <div className="h-10 bg-surface-light rounded-lg" />
+        <div className="h-10 bg-surface-light rounded-sm" />
       </div>
       {/* Cards */}
       <div className="px-4 space-y-2 pb-8 lg:px-0">
@@ -104,7 +104,7 @@ export function ListPageSkeleton() {
 
 function FeedCardSkeletonItem() {
   return (
-    <div className="bg-surface rounded-lg mx-4 mb-3 p-3 lg:mx-0">
+    <div className="bg-surface rounded-sm mx-4 mb-3 p-3 lg:mx-0">
       {/* Header */}
       <div className="flex items-center mb-2">
         <div className="w-9 h-9 bg-surface-light rounded-full shrink-0" />
@@ -141,7 +141,7 @@ export function FeedCardSkeleton({ count = 3 }: { count?: number }) {
 
 function NotificationSkeletonItem() {
   return (
-    <div className="bg-surface rounded-lg mx-4 mb-2 p-3 lg:mx-0">
+    <div className="bg-surface rounded-sm mx-4 mb-2 p-3 lg:mx-0">
       <div className="h-4 w-3/4 bg-surface-light rounded" />
       <div className="h-3 w-16 bg-surface-light rounded mt-2" />
     </div>
@@ -178,7 +178,7 @@ export function ProfileSkeleton() {
         <div className="h-4 w-20 bg-surface-light rounded" />
       </div>
       {/* Stats box */}
-      <div className="bg-surface rounded-lg mx-4 p-4 mb-4 lg:mx-0">
+      <div className="bg-surface rounded-sm mx-4 p-4 mb-4 lg:mx-0">
         <div className="flex justify-around mb-3">
           <div className="flex flex-col items-center">
             <div className="h-6 w-8 bg-surface-light rounded" />
@@ -287,13 +287,13 @@ export function ProfileEditSkeleton() {
       <div className="space-y-4">
         <div>
           <div className="h-4 w-12 bg-surface-light rounded mb-2" />
-          <div className="h-12 bg-surface-light rounded-lg" />
+          <div className="h-12 bg-surface-light rounded-sm" />
         </div>
         <div>
           <div className="h-4 w-16 bg-surface-light rounded mb-2" />
-          <div className="h-12 bg-surface-light rounded-lg" />
+          <div className="h-12 bg-surface-light rounded-sm" />
         </div>
-        <div className="h-12 bg-surface-light rounded-lg" />
+        <div className="h-12 bg-surface-light rounded-sm" />
       </div>
     </div>
   );

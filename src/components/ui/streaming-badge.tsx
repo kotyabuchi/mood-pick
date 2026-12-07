@@ -25,7 +25,7 @@ export function StreamingBadge({
 
   const content = (
     <span
-      className={`inline-flex items-center rounded-full px-1.5 py-0.5 font-semibold ${
+      className={`inline-flex items-center rounded-[2px] px-1.5 py-0.5 font-semibold ${
         size === 'sm' ? 'text-[10px]' : 'text-xs'
       }`}
       style={{ backgroundColor: info.color, color: info.textColor }}

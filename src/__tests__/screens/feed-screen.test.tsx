@@ -5,6 +5,10 @@ import FeedPage from '@/app/(main)/feed/page';
 
 import type { FeedItem } from '@/types';
 
+vi.mock('@/components/layout/header-actions', () => ({
+  HeaderActions: () => null,
+}));
+
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn(), back: vi.fn() }),
   useParams: () => ({}),
