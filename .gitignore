@@ -51,3 +51,8 @@ next-env.d.ts
 /docs/reviews/
 
 .vercel
+
+# cloudflare (OpenNext / wrangler)
+/.open-next/
+/.wrangler/
+.dev.vars*
