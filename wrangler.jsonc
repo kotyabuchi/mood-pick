@@ -8,6 +8,21 @@
     "directory": ".open-next/assets",
     "binding": "ASSETS"
   },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "mood-pick",
+      "database_id": "e7bb0a5f-39b1-46ee-be34-d1a0c96dd1aa",
+      "preview_database_id": "d8b4e2b9-6f07-480a-94ac-32367382a36f",
+      "migrations_dir": "drizzle/migrations"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "AVATARS",
+      "bucket_name": "mood-pick-avatars"
+    }
+  ],
   "observability": {
     "enabled": false,
     "logs": {
