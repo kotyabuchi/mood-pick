@@ -16,6 +16,19 @@
 | ユーザーページ | Supabase `profiles` + `follows` 実装済み |
 | おすすめ送信 | Supabase `recommendations` 実装済み — 送信ロジック + トリガー (activity_log + notifications) |
 
+## Cloudflare 移行 (Supabase → Workers + D1 + R2)
+
+計画書: https://claude.ai/artifact/4PjX9g3em9MuFEKN7sZq13
+
+- [x] Phase 1: OpenNext で Workers に載せ替え (Supabase のまま) — workers.dev にデプロイ済み
+- [ ] Phase 2: D1 スキーマとサーバー側リポジトリ
+  - [x] Drizzle スキーマ (`src/db/schema.ts`) と初期マイグレーション (`drizzle/migrations/`)
+  - [x] 認可込みリポジトリ (`src/lib/*/repository.ts`)。旧 RLS とトリガーをアプリ側に移植
+  - [x] 認可テスト (Miniflare のローカル D1)
+  - [ ] `/api/db/*` とクライアント側 `api.ts` の差し替え (Phase 3 で認証と同時に)
+- [ ] Phase 3: Better Auth (Google ログインのみ) と R2 アバター
+- [ ] Phase 4: 本人データの移行と Supabase / Vercel の停止
+
 ## 既存DBテーブル
 
 - `profiles` — id, name, handle, avatar_url, created_at, updated_at
