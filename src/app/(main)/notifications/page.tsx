@@ -81,7 +81,7 @@ export default function NotificationsPage() {
             <button
               type="button"
               onClick={() => markAllAsRead()}
-              className="text-sm text-accent hover:text-accent/80 transition-colors"
+              className="text-sm text-gold hover:text-gold/80 transition-colors"
               data-testid="mark-all-read"
             >
               すべて既読
@@ -114,7 +114,7 @@ export default function NotificationsPage() {
                   onClick={() => {
                     if (!item.isRead) markAsRead(item.id);
                   }}
-                  className="block bg-surface rounded-lg mx-4 mb-2 p-3 hover:bg-surface-light transition-colors lg:mx-0"
+                  className="block bg-surface rounded-sm mx-4 mb-2 p-3 hover:bg-surface-light transition-colors lg:mx-0"
                 >
                   <div className="flex">
                     {!item.isRead && (

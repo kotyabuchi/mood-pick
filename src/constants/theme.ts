@@ -7,23 +7,42 @@ import {
 } from '@phosphor-icons/react/ssr';
 
 export const Colors = {
-  background: '#0D0D0D',
-  surface: '#1A1A1A',
-  surfaceLight: '#262626',
-  border: '#333333',
+  background: '#1E1B18',
+  surface: '#2A2622',
+  surfaceLight: '#342F29',
+  border: '#4A433A',
 
-  textPrimary: '#FFFFFF',
-  textSecondary: '#A3A3A3',
-  textDisabled: '#666666',
+  textPrimary: '#EDE5D3',
+  textSecondary: '#A79E8F',
+  textDisabled: '#7D7366',
 
-  accent: '#FF6B00',
-  accentHover: '#FF8533',
-  accentSubtle: 'rgba(255, 107, 0, 0.125)',
+  accent: '#8E2F35',
+  accentHover: '#A3393F',
+  accentSubtle: 'rgba(142, 47, 53, 0.2)',
+  onAccent: '#F4ECDA',
 
-  success: '#22C55E',
-  warning: '#FBBF24',
-  error: '#EF4444',
-  info: '#3B82F6',
+  gold: '#C9A76A',
+  goldLight: '#E0C48E',
+
+  paper: '#EFE6D2',
+  paperLight: '#F7F1E3',
+  perforation: '#B8AA8C',
+  ink: '#2B2622',
+  inkMuted: '#6B6157',
+
+  success: '#6F8F5A',
+  warning: '#C9A76A',
+  error: '#D9695F',
+  info: '#7D8FB3',
+} as const;
+
+/** 気分ごとのスタンプのインク色 */
+export const MoodColors = {
+  excited: '#A9483A',
+  sad: '#4E5F80',
+  funny: '#82630F',
+  think: '#2F6A63',
+  chill: '#566C43',
 } as const;
 
 export const Moods = [

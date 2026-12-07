@@ -32,23 +32,24 @@ export function ScreenHeader({
   const handleBack = onBack ?? (() => router.back());
 
   return (
-    <header className="flex items-center justify-between px-4 py-3">
-      <div className="w-10">
+    <header className="flex items-center justify-between gap-2 px-5 pt-4 pb-3 lg:px-0">
+      <div className="min-w-11">
         {(showBack ?? !!onBack) && (
           <button
             type="button"
             onClick={handleBack}
             data-testid="back-button"
-            className="text-text-primary hover:text-text-secondary transition-colors"
+            aria-label="戻る"
+            className="flex h-11 w-11 items-center justify-center rounded-sm border border-border text-text-primary hover:border-text-secondary transition-colors"
           >
-            <CaretLeftIcon size={24} />
+            <CaretLeftIcon size={20} aria-hidden="true" />
           </button>
         )}
       </div>
-      <h1 className="text-lg font-bold text-text-primary flex-1 text-center">
+      <h1 className="font-serif font-extrabold text-xl text-text-primary flex-1 text-center">
         {title}
       </h1>
-      <div className="w-10 flex justify-end">
+      <div className="min-w-11 flex justify-end">
         {rightAction ??
           (RightIcon && onRightPress && (
             <button

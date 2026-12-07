@@ -31,7 +31,7 @@ describe('HorizontalCarousel', () => {
         <div>子要素</div>
       </HorizontalCarousel>,
     );
-    expect(screen.getByText('(5)')).toBeInTheDocument();
+    expect(screen.getByTestId('carousel-count')).toHaveTextContent('05');
   });
 
   it('countが渡されない場合、カウントが表示されない', () => {
@@ -40,7 +40,7 @@ describe('HorizontalCarousel', () => {
         <div>子要素</div>
       </HorizontalCarousel>,
     );
-    expect(screen.queryByText(/\(\d+\)/)).not.toBeInTheDocument();
+    expect(screen.queryByTestId('carousel-count')).not.toBeInTheDocument();
   });
 
   it('showSeeAllがtrueの場合、「すべて見る」ボタンが表示される', () => {

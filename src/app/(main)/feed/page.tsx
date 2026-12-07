@@ -5,6 +5,7 @@ import { UsersIcon } from '@phosphor-icons/react/ssr';
 import Image from 'next/image';
 import Link from 'next/link';
 
+import { HeaderActions } from '@/components/layout/header-actions';
 import { AddToWatchlistDialog } from '@/components/ui/add-to-watchlist-dialog';
 import { EmptyState } from '@/components/ui/empty-state';
 import { ScreenHeader } from '@/components/ui/screen-header';
@@ -39,7 +40,7 @@ function FeedCard({
   const contentLink = `/detail/${item.content.tmdbId}?type=${item.content.type === 'anime' ? 'tv' : item.content.type}`;
 
   return (
-    <div className="bg-surface rounded-lg mx-4 mb-3 p-3 lg:mx-0">
+    <div className="bg-surface rounded-sm mx-4 mb-3 p-3 lg:mx-0">
       {/* Header: avatar + name + time */}
       <div className="flex items-center mb-2">
         <UserAvatar uri={item.user.avatarUrl} name={item.user.name} size={36} />
@@ -104,7 +105,7 @@ function FeedCard({
         <button
           type="button"
           onClick={onAddPress}
-          className="bg-accent rounded-full px-4 py-1.5 text-xs font-bold text-white hover:bg-accent-hover transition-colors"
+          className="bg-accent rounded-full px-4 py-1.5 text-xs font-bold text-on-accent hover:bg-accent-hover transition-colors"
         >
           見たいに追加
         </button>
@@ -125,7 +126,7 @@ export default function FeedPage() {
 
   return (
     <div className="max-w-4xl mx-auto">
-      <ScreenHeader title="フィード" />
+      <ScreenHeader title="フィード" rightAction={<HeaderActions />} />
 
       <div className="pt-2 pb-8">
         {(FORCE_SKELETON || isLoading) && <FeedCardSkeleton />}{' '}

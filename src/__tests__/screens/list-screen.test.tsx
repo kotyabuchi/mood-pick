@@ -1,10 +1,14 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import ListPage from '@/app/(main)/list/page';
 
 import type { WatchlistItem } from '@/types';
+
+vi.mock('@/components/layout/header-actions', () => ({
+  HeaderActions: () => null,
+}));
 
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn(), back: vi.fn() }),
@@ -110,7 +114,7 @@ describe('ListPage — 並び替え', () => {
     setupMockWatchlist();
     render(<ListPage />);
 
-    expect(screen.getByLabelText('並び替え:')).toBeInTheDocument();
+    expect(screen.getByLabelText('並び順')).toBeInTheDocument();
     expect(screen.getByDisplayValue('追加日')).toBeInTheDocument();
   });
 
@@ -118,7 +122,7 @@ describe('ListPage — 並び替え', () => {
     setupMockWatchlist();
     render(<ListPage />);
 
-    const select = screen.getByLabelText('並び替え:');
+    const select = screen.getByLabelText('並び順');
     const options = select.querySelectorAll('option');
     expect(options).toHaveLength(2);
     expect(options[0].textContent).toBe('追加日');
@@ -132,7 +136,7 @@ describe('ListPage — 並び替え', () => {
 
     await user.click(screen.getByRole('tab', { name: /^見た \d/ }));
 
-    const select = screen.getByLabelText('並び替え:');
+    const select = screen.getByLabelText('並び順');
     const options = select.querySelectorAll('option');
     expect(options).toHaveLength(3);
     expect(options[2].textContent).toBe('視聴日');
@@ -154,7 +158,7 @@ describe('ListPage — 並び替え', () => {
     render(<ListPage />);
 
     // タイトルソートに切り替え
-    await user.selectOptions(screen.getByLabelText('並び替え:'), 'title');
+    await user.selectOptions(screen.getByLabelText('並び順'), 'title');
     expect(screen.getByDisplayValue('タイトル')).toBeInTheDocument();
 
     // 「視聴中」タブに切り替え → デフォルト「追加日」にリセット
@@ -167,7 +171,7 @@ describe('ListPage — 並び替え', () => {
     const user = userEvent.setup();
     render(<ListPage />);
 
-    await user.selectOptions(screen.getByLabelText('並び替え:'), 'title');
+    await user.selectOptions(screen.getByLabelText('並び順'), 'title');
 
     // 最後の呼び出しで 'want' タブに sortBy: 'title' が渡されていること
     const wantCalls = mockUseWatchlist.mock.calls.filter(

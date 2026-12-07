@@ -7,9 +7,9 @@ export default function AuthLoading() {
           <div className="h-4 w-48 bg-surface-light rounded mx-auto" />
         </div>
         <div className="space-y-4">
-          <div className="h-12 bg-surface-light rounded-lg" />
-          <div className="h-12 bg-surface-light rounded-lg" />
-          <div className="h-12 bg-accent/20 rounded-lg" />
+          <div className="h-12 bg-surface-light rounded-sm" />
+          <div className="h-12 bg-surface-light rounded-sm" />
+          <div className="h-12 bg-accent/20 rounded-sm" />
         </div>
       </div>
     </div>

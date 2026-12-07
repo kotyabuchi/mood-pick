@@ -7,9 +7,12 @@ import {
   CheckCircleIcon,
   PlayIcon,
 } from '@phosphor-icons/react/ssr';
+import { m } from 'motion/react';
 
+import { HeaderActions } from '@/components/layout/header-actions';
 import { ContentCard } from '@/components/ui/content-card';
 import { EmptyState } from '@/components/ui/empty-state';
+import { FadeInItem } from '@/components/ui/fade-in-item';
 import { SectionDivider } from '@/components/ui/section-divider';
 import { FORCE_SKELETON, ListPageSkeleton } from '@/components/ui/skeletons';
 import { TabBarSegment } from '@/components/ui/tab-bar-segment';
@@ -110,8 +113,10 @@ export default function ListPage() {
   if (FORCE_SKELETON || isLoading) {
     return (
       <div className="max-w-4xl mx-auto">
-        <div className="px-4 pt-4 pb-2 lg:px-0 lg:pt-6">
-          <h1 className="text-2xl font-bold text-text-primary">マイリスト</h1>
+        <div className="px-5 pt-5 pb-4 lg:px-0 lg:pt-6">
+          <h1 className="font-serif font-extrabold text-[28px] text-text-primary">
+            マイリスト
+          </h1>
         </div>
         <ListPageSkeleton />
       </div>
@@ -120,11 +125,19 @@ export default function ListPage() {
 
   return (
     <div className="max-w-4xl mx-auto">
-      <div className="px-4 pt-4 pb-2 lg:px-0 lg:pt-6">
-        <h1 className="text-2xl font-bold text-text-primary">マイリスト</h1>
+      <div className="flex items-end justify-between px-5 pt-5 pb-4 lg:px-0 lg:pt-6">
+        <div>
+          <p className="mb-1 font-mono text-[11px] tracking-[0.2em] text-gold">
+            MY PROGRAM
+          </p>
+          <h1 className="font-serif font-extrabold text-[28px] text-text-primary">
+            マイリスト
+          </h1>
+        </div>
+        <HeaderActions />
       </div>
 
-      <div className="px-4 mb-4 lg:px-0">
+      <div className="px-5 mb-4 lg:px-0">
         <TabBarSegment
           tabs={tabs}
           activeId={activeTab}
@@ -132,16 +145,19 @@ export default function ListPage() {
         />
       </div>
 
-      <div className="flex items-center gap-2 px-4 mb-3 lg:px-0">
+      <div className="flex items-center justify-end gap-2 px-5 mb-3 lg:px-0">
         <ArrowsDownUpIcon className="size-4 text-text-secondary" />
-        <label htmlFor="sort-select" className="text-sm text-text-secondary">
-          並び替え:
+        <label
+          htmlFor="sort-select"
+          className="text-[13px] text-text-secondary"
+        >
+          並び順
         </label>
         <select
           id="sort-select"
           value={sortBy}
           onChange={(e) => setSortBy(e.target.value as WatchlistSortOption)}
-          className="bg-surface text-text-primary text-sm rounded-lg border border-surface-light px-2 py-1 focus:outline-none focus:ring-1 focus:ring-accent"
+          className="h-9 bg-surface text-text-primary text-[13px] rounded-[3px] border border-border px-2 focus:outline-none focus:ring-1 focus:ring-gold"
         >
           {sortOptions.map((option) => (
             <option key={option} value={option}>
@@ -151,7 +167,13 @@ export default function ListPage() {
         </select>
       </div>
 
-      <div className="px-4 space-y-2 pb-8 lg:px-0">
+      <m.div
+        key={activeTab}
+        initial={{ opacity: 0, x: 12 }}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ duration: 0.28, ease: [0.3, 0.7, 0.2, 1] }}
+        className="px-5 space-y-2.5 pb-8 lg:px-0"
+      >
         {activeTab === 'want' &&
           (wantItems.length === 0 ? (
             <EmptyState
@@ -165,24 +187,26 @@ export default function ListPage() {
               {urgentItems.length > 0 && (
                 <>
                   <SectionDivider label="まもなく終了" />
-                  {urgentItems.map((item) => (
-                    <ContentCard
-                      key={item.watchlistId}
-                      item={item}
-                      variant="horizontal"
-                      showExpiration
-                    />
+                  {urgentItems.map((item, index) => (
+                    <FadeInItem key={item.watchlistId} index={index}>
+                      <ContentCard
+                        item={item}
+                        variant="horizontal"
+                        showExpiration
+                      />
+                    </FadeInItem>
                   ))}
                   <SectionDivider />
                 </>
               )}
-              {normalWantItems.map((item) => (
-                <ContentCard
-                  key={item.watchlistId}
-                  item={item}
-                  variant="horizontal"
-                  showExpiration
-                />
+              {normalWantItems.map((item, index) => (
+                <FadeInItem key={item.watchlistId} index={index}>
+                  <ContentCard
+                    item={item}
+                    variant="horizontal"
+                    showExpiration
+                  />
+                </FadeInItem>
               ))}
             </>
           ))}
@@ -196,13 +220,10 @@ export default function ListPage() {
               action={{ label: '作品を探す', href: '/search' }}
             />
           ) : (
-            watchingItems.map((item) => (
-              <ContentCard
-                key={item.watchlistId}
-                item={item}
-                variant="horizontal"
-                showMemo
-              />
+            watchingItems.map((item, index) => (
+              <FadeInItem key={item.watchlistId} index={index}>
+                <ContentCard item={item} variant="horizontal" showMemo />
+              </FadeInItem>
             ))
           ))}
 
@@ -215,16 +236,13 @@ export default function ListPage() {
               action={{ label: '作品を探す', href: '/search' }}
             />
           ) : (
-            watchedItems.map((item) => (
-              <ContentCard
-                key={item.watchlistId}
-                item={item}
-                variant="horizontal"
-                showRating
-              />
+            watchedItems.map((item, index) => (
+              <FadeInItem key={item.watchlistId} index={index}>
+                <ContentCard item={item} variant="horizontal" showRating />
+              </FadeInItem>
             ))
           ))}
-      </div>
+      </m.div>
     </div>
   );
 }

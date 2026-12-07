@@ -110,10 +110,10 @@ export default function RecommendPage() {
           <div
             className={cn(
               'w-6 h-6 rounded-full border-2 flex items-center justify-center mr-3 shrink-0',
-              isSelected ? 'bg-accent border-accent' : 'border-text-secondary',
+              isSelected ? 'bg-accent border-gold' : 'border-text-secondary',
             )}
           >
-            {isSelected && <CheckIcon size={16} className="text-white" />}
+            {isSelected && <CheckIcon size={16} className="text-on-accent" />}
           </div>
           <UserAvatar uri={item.avatarUrl} name={item.name} size={40} />
           <div className="flex-1 ml-3 text-left min-w-0">
@@ -187,7 +187,7 @@ export default function RecommendPage() {
           value={message}
           onChange={(e) => setMessage(e.target.value)}
           placeholder="一言メッセージを添える..."
-          className="w-full bg-surface rounded-lg p-3 text-sm text-text-primary placeholder:text-text-disabled outline-none resize-none mb-3"
+          className="w-full bg-surface rounded-sm p-3 text-sm text-text-primary placeholder:text-text-disabled outline-none resize-none mb-3"
           rows={2}
         />
         {sendError && (
@@ -200,9 +200,9 @@ export default function RecommendPage() {
           disabled={selectedUserIds.size === 0 || isSending}
           onClick={handleSend}
           className={cn(
-            'w-full rounded-lg py-3 text-sm font-bold transition-colors',
+            'w-full rounded-sm py-3 text-sm font-bold transition-colors',
             selectedUserIds.size > 0 && !isSending
-              ? 'bg-accent text-white hover:bg-accent-hover'
+              ? 'bg-accent text-on-accent hover:bg-accent-hover'
               : 'bg-surface-light text-text-disabled cursor-not-allowed',
           )}
         >

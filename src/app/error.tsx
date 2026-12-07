@@ -28,7 +28,7 @@ export default function GlobalError({
       <button
         type="button"
         onClick={reset}
-        className="bg-accent text-white text-sm font-semibold px-6 py-3 rounded-lg hover:bg-accent-hover transition-colors"
+        className="bg-accent text-on-accent text-sm font-semibold px-6 py-3 rounded-sm hover:bg-accent-hover transition-colors"
       >
         再試行
       </button>

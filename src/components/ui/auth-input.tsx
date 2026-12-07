@@ -47,7 +47,7 @@ export function AuthInput({
           autoComplete={autoComplete}
           maxLength={maxLength}
           className={cn(
-            'w-full bg-surface-light rounded-lg px-4 py-3 text-text-primary text-sm',
+            'w-full bg-surface-light rounded-sm px-4 py-3 text-text-primary text-sm',
             'placeholder:text-text-disabled',
             'focus:outline-none focus:ring-2 focus:ring-accent',
             error && 'ring-1 ring-error',

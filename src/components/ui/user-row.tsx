@@ -24,7 +24,7 @@ export function UserRow({
     <div
       role={onClick ? 'button' : undefined}
       tabIndex={onClick ? 0 : undefined}
-      className="flex items-center py-2 px-4 cursor-pointer hover:bg-surface-light transition-colors rounded-lg"
+      className="flex items-center py-2 px-4 cursor-pointer hover:bg-surface-light transition-colors rounded-sm"
       onClick={onClick}
       onKeyDown={
         onClick
@@ -55,7 +55,7 @@ export function UserRow({
             'rounded-full px-3 py-1.5 text-xs font-semibold transition-colors',
             user.isFollowing
               ? 'bg-surface-light text-text-primary hover:bg-border'
-              : 'bg-accent text-white hover:bg-accent-hover',
+              : 'bg-accent text-on-accent hover:bg-accent-hover',
           )}
         >
           {user.isFollowing ? 'フォロー中' : 'フォローする'}

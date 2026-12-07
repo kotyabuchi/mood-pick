@@ -1,5 +1,7 @@
 'use client';
 
+import { m } from 'motion/react';
+
 import { cn } from '@/lib/cn';
 
 interface AttentionChipProps {
@@ -10,17 +12,19 @@ interface AttentionChipProps {
 
 export function AttentionChip({ item, selected, onPress }: AttentionChipProps) {
   return (
-    <button
+    <m.button
       type="button"
       onClick={onPress}
+      aria-pressed={selected}
+      whileTap={{ scale: 0.95 }}
       className={cn(
-        'inline-flex items-center rounded-full px-2 py-1 border text-xs font-semibold transition-colors',
+        'inline-flex items-center justify-center h-11 px-4 rounded-[3px] border text-sm transition-colors',
         selected
-          ? 'bg-accent-subtle border-accent text-accent'
-          : 'bg-surface-light border-border text-text-secondary hover:border-text-secondary',
+          ? 'bg-paper border-paper text-ink font-bold'
+          : 'border-border text-text-primary hover:border-text-secondary',
       )}
     >
       {item.label}
-    </button>
+    </m.button>
   );
 }

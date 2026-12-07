@@ -2,7 +2,9 @@
 
 import { useState } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { domMax, LazyMotion, MotionConfig } from 'motion/react';
 
+import { TicketToastProvider } from '@/components/providers/ticket-toast-provider';
 import { AuthProvider } from '@/context/auth-context';
 
 function makeQueryClient() {
@@ -35,7 +37,13 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <AuthProvider>{children}</AuthProvider>
+      <AuthProvider>
+        <LazyMotion features={domMax} strict>
+          <MotionConfig reducedMotion="user">
+            <TicketToastProvider>{children}</TicketToastProvider>
+          </MotionConfig>
+        </LazyMotion>
+      </AuthProvider>
     </QueryClientProvider>
   );
 }

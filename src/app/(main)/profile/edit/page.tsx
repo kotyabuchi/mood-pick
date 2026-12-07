@@ -195,7 +195,7 @@ export default function ProfileEditPage() {
               size={80}
             />
             <div className="absolute bottom-0 right-0 bg-accent rounded-full p-1.5">
-              <CameraIcon size={14} className="text-white" />
+              <CameraIcon size={14} className="text-on-accent" />
             </div>
           </button>
           <input

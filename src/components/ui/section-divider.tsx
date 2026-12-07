@@ -7,7 +7,9 @@ export function SectionDivider({ label }: SectionDividerProps) {
     return (
       <div className="flex items-center px-4 py-2">
         <div className="flex-1 h-px bg-border" data-testid="divider-line" />
-        <span className="text-xs text-text-secondary mx-3">{label}</span>
+        <span className="font-serif text-sm text-text-secondary mx-3">
+          {label}
+        </span>
         <div className="flex-1 h-px bg-border" />
       </div>
     );
