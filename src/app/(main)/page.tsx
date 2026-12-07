@@ -40,7 +40,7 @@ export default function HomePage() {
     <div className="max-w-4xl mx-auto">
       {/* ヘッダー */}
       <div className="flex items-center justify-between px-4 py-3 lg:px-0 lg:pt-6">
-        <h1 className="text-2xl font-bold text-accent lg:hidden">MoodPick</h1>
+        <h1 className="text-2xl font-bold text-gold lg:hidden">MoodPick</h1>
         <h1 className="text-2xl font-bold text-text-primary hidden lg:block">
           ホーム
         </h1>

@@ -136,7 +136,7 @@ export function DetailClient({ tmdbId, contentType }: DetailClientProps) {
               type="button"
               onClick={handleBack}
               data-testid="back-button"
-              className="text-white hover:text-text-secondary bg-black/30 rounded-full p-1"
+              className="text-on-accent hover:text-text-secondary bg-black/30 rounded-full p-1"
             >
               <CaretLeftIcon size={24} />
             </button>
@@ -145,7 +145,7 @@ export function DetailClient({ tmdbId, contentType }: DetailClientProps) {
                 type="button"
                 onClick={() => setMenuOpen((v) => !v)}
                 data-testid="menu-button"
-                className="text-white hover:text-text-secondary bg-black/30 rounded-full p-1"
+                className="text-on-accent hover:text-text-secondary bg-black/30 rounded-full p-1"
               >
                 <DotsThreeIcon size={24} />
               </button>
@@ -157,7 +157,7 @@ export function DetailClient({ tmdbId, contentType }: DetailClientProps) {
                     onClick={() => setMenuOpen(false)}
                     aria-label="メニューを閉じる"
                   />
-                  <div className="absolute right-0 top-10 bg-surface rounded-lg shadow-lg z-50 min-w-[160px]">
+                  <div className="absolute right-0 top-10 bg-surface rounded-sm shadow-lg z-50 min-w-[160px]">
                     {watchlistItem && (
                       <>
                         <button
@@ -249,7 +249,7 @@ export function DetailClient({ tmdbId, contentType }: DetailClientProps) {
               <button
                 type="button"
                 onClick={() => setSynopsisExpanded(true)}
-                className="text-xs text-accent mt-1 hover:text-accent-hover"
+                className="text-xs text-gold mt-1 hover:text-gold-light"
               >
                 もっと見る
               </button>
@@ -261,7 +261,7 @@ export function DetailClient({ tmdbId, contentType }: DetailClientProps) {
             <h2 className="text-lg font-bold text-text-primary mb-2">メモ</h2>
             <textarea
               ref={memoRef}
-              className="w-full bg-surface-light rounded-lg p-3 text-sm text-text-primary placeholder:text-text-disabled outline-none resize-none"
+              className="w-full bg-surface-light rounded-sm p-3 text-sm text-text-primary placeholder:text-text-disabled outline-none resize-none"
               placeholder="この作品についてのメモを残す..."
               rows={3}
               defaultValue={watchlistItem?.memo ?? ''}
@@ -276,14 +276,14 @@ export function DetailClient({ tmdbId, contentType }: DetailClientProps) {
         <button
           type="button"
           onClick={handleStatusAction}
-          className="flex-1 py-3 rounded-lg border border-border text-sm font-semibold text-text-primary hover:bg-surface-light transition-colors"
+          className="flex-1 py-3 rounded-sm border border-border text-sm font-semibold text-text-primary hover:bg-surface-light transition-colors"
         >
           {statusLabel}
         </button>
         <button
           type="button"
           onClick={() => setWatchProvidersOpen(true)}
-          className="flex-1 py-3 rounded-lg bg-accent text-sm font-semibold text-white hover:bg-accent-hover transition-colors"
+          className="flex-1 py-3 rounded-sm bg-accent text-sm font-semibold text-on-accent hover:bg-accent-hover transition-colors"
         >
           今すぐ見る
         </button>

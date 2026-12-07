@@ -1,9 +1,10 @@
 'use client';
 
 import { useState } from 'react';
+import { Dialog } from '@ark-ui/react/dialog';
+import { Portal } from '@ark-ui/react/portal';
+import { Switch } from '@ark-ui/react/switch';
 import { CaretRightIcon } from '@phosphor-icons/react/ssr';
-import * as AlertDialog from '@radix-ui/react-alert-dialog';
-import * as Switch from '@radix-ui/react-switch';
 import { useRouter } from 'next/navigation';
 
 import { ScreenHeader } from '@/components/ui/screen-header';
@@ -84,47 +85,39 @@ export default function SettingsPage() {
         {/* その他 */}
         <SectionDivider label="その他" />
 
-        <AlertDialog.Root>
-          <AlertDialog.Trigger asChild>
-            <button
-              type="button"
-              data-testid="logout-button"
-              className="w-full text-left px-4 py-3 text-sm text-text-primary hover:bg-surface-light transition-colors lg:px-0"
-            >
-              ログアウト
-            </button>
-          </AlertDialog.Trigger>
-          <AlertDialog.Portal>
-            <AlertDialog.Overlay className="fixed inset-0 bg-black/60 data-[state=open]:animate-in data-[state=open]:fade-in data-[state=closed]:animate-out data-[state=closed]:fade-out" />
-            <AlertDialog.Content className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-surface rounded-xl p-6 max-w-sm w-[90%]">
-              <AlertDialog.Title className="text-lg font-bold text-text-primary text-center">
-                ログアウト
-              </AlertDialog.Title>
-              <AlertDialog.Description className="text-sm text-text-secondary mt-2 text-center">
-                ログアウトしますか？
-              </AlertDialog.Description>
-              <div className="flex gap-3 mt-4">
-                <AlertDialog.Cancel asChild>
-                  <button
-                    type="button"
-                    className="flex-1 py-2.5 rounded-lg border border-border text-sm font-semibold text-text-secondary hover:bg-surface-light transition-colors"
-                  >
+        <Dialog.Root role="alertdialog">
+          <Dialog.Trigger
+            data-testid="logout-button"
+            className="w-full text-left px-4 py-3 text-sm text-text-primary hover:bg-surface-light transition-colors lg:px-0"
+          >
+            ログアウト
+          </Dialog.Trigger>
+          <Portal>
+            <Dialog.Backdrop className="fixed inset-0 z-[60] bg-[rgba(10,8,6,0.6)]" />
+            <Dialog.Positioner className="fixed inset-0 z-[61] flex items-center justify-center p-6">
+              <Dialog.Content className="theme-paper w-full max-w-sm rounded-md bg-paper p-6 text-ink shadow-[0_18px_40px_rgba(0,0,0,0.5)]">
+                <Dialog.Title className="font-serif font-extrabold text-xl text-center">
+                  ログアウト
+                </Dialog.Title>
+                <Dialog.Description className="text-sm text-ink-muted mt-2 text-center">
+                  ログアウトしますか？
+                </Dialog.Description>
+                <div className="flex gap-3 mt-5">
+                  <Dialog.CloseTrigger className="flex-1 py-2.5 rounded-sm border border-paper-line text-sm font-semibold text-ink-muted hover:bg-paper-light transition-colors">
                     キャンセル
-                  </button>
-                </AlertDialog.Cancel>
-                <AlertDialog.Action asChild>
+                  </Dialog.CloseTrigger>
                   <button
                     type="button"
                     onClick={() => signOut()}
-                    className="flex-1 py-2.5 rounded-lg bg-error text-sm font-semibold text-white hover:opacity-90 transition-opacity"
+                    className="flex-1 py-2.5 rounded-sm bg-accent text-sm font-semibold text-on-accent hover:bg-accent-hover transition-colors"
                   >
                     ログアウト
                   </button>
-                </AlertDialog.Action>
-              </div>
-            </AlertDialog.Content>
-          </AlertDialog.Portal>
-        </AlertDialog.Root>
+                </div>
+              </Dialog.Content>
+            </Dialog.Positioner>
+          </Portal>
+        </Dialog.Root>
 
         <button
           type="button"
@@ -176,10 +169,14 @@ function SettingToggle({
       <span className="text-sm text-text-primary">{label}</span>
       <Switch.Root
         checked={checked}
-        onCheckedChange={onCheckedChange}
-        className="w-[42px] h-[24px] rounded-full bg-border data-[state=checked]:bg-accent relative transition-colors"
+        onCheckedChange={(details) => onCheckedChange(details.checked)}
+        className="inline-flex"
       >
-        <Switch.Thumb className="block w-[20px] h-[20px] rounded-full bg-white transition-transform translate-x-0.5 data-[state=checked]:translate-x-[20px]" />
+        <Switch.Control className="relative inline-flex w-[42px] h-[24px] items-center rounded-full bg-border transition-colors data-[state=checked]:bg-accent">
+          <Switch.Thumb className="block w-[20px] h-[20px] rounded-full bg-paper shadow transition-transform translate-x-0.5 data-[state=checked]:translate-x-[20px]" />
+        </Switch.Control>
+        <Switch.Label className="sr-only">{label}</Switch.Label>
+        <Switch.HiddenInput />
       </Switch.Root>
     </div>
   );

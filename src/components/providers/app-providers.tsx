@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
+import { TicketToastProvider } from '@/components/providers/ticket-toast-provider';
 import { AuthProvider } from '@/context/auth-context';
 
 function makeQueryClient() {
@@ -35,7 +36,9 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <AuthProvider>{children}</AuthProvider>
+      <AuthProvider>
+        <TicketToastProvider>{children}</TicketToastProvider>
+      </AuthProvider>
     </QueryClientProvider>
   );
 }

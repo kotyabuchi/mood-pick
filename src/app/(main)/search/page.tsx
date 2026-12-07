@@ -76,7 +76,7 @@ export default function SearchPage() {
     <div className="max-w-4xl mx-auto relative min-h-screen">
       {/* 検索入力 */}
       <div className="px-4 pt-4 pb-2 lg:px-0 lg:pt-6">
-        <div className="flex items-center bg-surface-light rounded-lg px-3 py-2.5">
+        <div className="flex items-center bg-surface-light rounded-sm px-3 py-2.5">
           <MagnifyingGlassIcon
             size={20}
             className="text-text-disabled shrink-0"
@@ -196,9 +196,9 @@ export default function SearchPage() {
             onClick={handleSearch}
             disabled={!hasAnyFilter}
             className={cn(
-              'w-full py-3 rounded-lg text-sm font-semibold transition-colors',
+              'w-full py-3 rounded-sm text-sm font-semibold transition-colors',
               hasAnyFilter
-                ? 'bg-accent text-white hover:bg-accent-hover'
+                ? 'bg-accent text-on-accent hover:bg-accent-hover'
                 : 'bg-surface-light text-text-disabled cursor-not-allowed',
             )}
           >

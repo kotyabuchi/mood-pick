@@ -1,31 +1,65 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import { useOptimistic, useState, useTransition } from 'react';
 import {
   ArrowCounterClockwiseIcon,
   CheckCircleIcon,
   PlayIcon,
   TrashIcon,
   XCircleIcon,
-  XIcon,
 } from '@phosphor-icons/react/ssr';
-import * as Dialog from '@radix-ui/react-dialog';
+import { motion } from 'motion/react';
+
+import { BottomSheet } from './bottom-sheet';
 
 import {
   useRemoveFromWatchlist,
   useUpdateWatchlistStatus,
 } from '@/hooks/use-watchlist-mutations';
 import { cn } from '@/lib/cn';
+import { ticketSerial } from '@/lib/ticket';
 
 import type { WatchStatus } from '@/types';
 
 const STATUS_OPTIONS = [
-  { id: 'watching', label: '視聴中にする', icon: PlayIcon },
-  { id: 'watched', label: '見終わった', icon: CheckCircleIcon },
-  { id: 'dropped', label: '合わなくてやめた', icon: XCircleIcon },
-  { id: 'want', label: '見たいに戻す', icon: ArrowCounterClockwiseIcon },
-  { id: 'remove', label: 'リストから削除', icon: TrashIcon },
+  {
+    id: 'watching',
+    label: '視聴中にする',
+    hint: '続きから見る',
+    icon: PlayIcon,
+  },
+  {
+    id: 'watched',
+    label: '見終わった',
+    hint: '「見た」に記録します',
+    icon: CheckCircleIcon,
+  },
+  {
+    id: 'dropped',
+    label: '合わなくてやめた',
+    hint: '離脱として記録します',
+    icon: XCircleIcon,
+  },
+  {
+    id: 'want',
+    label: '見たいに戻す',
+    hint: 'あとでまた見る',
+    icon: ArrowCounterClockwiseIcon,
+  },
+  {
+    id: 'remove',
+    label: 'リストから削除',
+    hint: '元に戻せません',
+    icon: TrashIcon,
+  },
 ] as const;
+
+const STATUS_LABELS: Record<WatchStatus, string> = {
+  want: '見たい',
+  watching: '視聴中',
+  watched: '見た',
+  dropped: 'やめた',
+};
 
 interface StatusChangeDialogProps {
   open: boolean;
@@ -42,17 +76,17 @@ export function StatusChangeDialog({
 }: StatusChangeDialogProps) {
   const updateStatus = useUpdateWatchlistStatus();
   const removeItem = useRemoveFromWatchlist();
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [isPending, startTransition] = useTransition();
+  const [optimisticError, setOptimisticError] = useOptimistic(error);
 
   const filteredOptions = STATUS_OPTIONS.filter(
     (option) => option.id !== currentStatus,
   );
 
-  const handleSelect = useCallback(
-    async (optionId: string) => {
-      setIsSubmitting(true);
-      setError(null);
+  const handleSelect = (optionId: string) => {
+    startTransition(async () => {
+      setOptimisticError(null);
       try {
         if (optionId === 'remove') {
           await removeItem.mutateAsync(tmdbId);
@@ -96,62 +130,65 @@ export function StatusChangeDialog({
         onOpenChange(false);
       } catch {
         setError('ステータスの変更に失敗しました。もう一度お試しください。');
-      } finally {
-        setIsSubmitting(false);
       }
-    },
-    [tmdbId, updateStatus, removeItem, onOpenChange],
-  );
+    });
+  };
 
   return (
-    <Dialog.Root open={open} onOpenChange={onOpenChange}>
-      <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-black/60 data-[state=open]:animate-in data-[state=open]:fade-in data-[state=closed]:animate-out data-[state=closed]:fade-out" />
-        <Dialog.Content className="fixed bottom-0 left-0 right-0 z-50 lg:bottom-auto lg:top-1/2 lg:left-1/2 lg:-translate-x-1/2 lg:-translate-y-1/2 lg:max-w-sm lg:rounded-xl bg-surface rounded-t-2xl px-6 pt-6 pb-8 data-[state=open]:animate-in data-[state=open]:slide-in-from-bottom data-[state=closed]:animate-out data-[state=closed]:slide-out-to-bottom lg:data-[state=open]:slide-in-from-bottom-0 lg:data-[state=open]:fade-in">
-          <Dialog.Close className="absolute top-4 right-4 text-text-secondary hover:text-text-primary">
-            <XIcon size={20} />
-          </Dialog.Close>
+    <BottomSheet
+      open={open}
+      onOpenChange={onOpenChange}
+      title="ステータスを変更"
+      serial={ticketSerial(tmdbId)}
+      perforated
+    >
+      {currentStatus && (
+        <div className="flex items-center gap-2.5 mb-3">
+          <span className="text-[13px] text-ink-muted">いま</span>
+          <span className="px-2.5 py-0.5 border border-ink-muted rounded-[3px] text-[13px]">
+            {STATUS_LABELS[currentStatus]}
+          </span>
+        </div>
+      )}
 
-          <Dialog.Title className="text-lg font-bold text-text-primary mb-4 text-center">
-            ステータス変更
-          </Dialog.Title>
+      {optimisticError && (
+        <p role="alert" className="text-xs text-error text-center mb-3">
+          {optimisticError}
+        </p>
+      )}
 
-          {error && (
-            <p className="text-xs text-error text-center mb-3">{error}</p>
-          )}
-
-          <div className="space-y-0">
-            {filteredOptions.map((option) => {
-              const Icon = option.icon;
-              return (
-                <button
-                  key={option.id}
-                  type="button"
-                  onClick={() => handleSelect(option.id)}
-                  disabled={isSubmitting}
-                  className={cn(
-                    'flex items-center w-full py-3 border-b border-border text-sm transition-colors',
-                    'hover:bg-surface-light disabled:opacity-50',
-                    option.id === 'remove' ? 'text-error' : 'text-text-primary',
-                  )}
-                >
-                  <Icon size={20} className="mr-3" />
-                  {option.label}
-                </button>
-              );
-            })}
-          </div>
-
-          <Dialog.Close asChild>
-            <button
+      <div className="flex flex-col">
+        {filteredOptions.map((option, index) => {
+          const Icon = option.icon;
+          return (
+            <motion.button
+              key={option.id}
               type="button"
-              className="w-full mt-4 py-3 rounded-lg border border-border text-sm font-semibold text-text-secondary hover:bg-surface-light transition-colors"
+              onClick={() => handleSelect(option.id)}
+              disabled={isPending}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.08 + index * 0.04, duration: 0.3 }}
+              whileTap={{ scale: 0.98 }}
+              className={cn(
+                'flex items-center gap-3 min-h-14 px-3 py-2 rounded-sm text-left transition-colors',
+                'hover:bg-paper-light disabled:opacity-50',
+                option.id === 'remove' ? 'text-accent' : 'text-ink',
+              )}
             >
-              キャンセル
-            </button>
-          </Dialog.Close>
-        </Dialog.Content>
-      </Dialog.Portal>
-    </Dialog.Root>
+              <Icon
+                size={22}
+                className="text-accent shrink-0"
+                aria-hidden="true"
+              />
+              <span className="flex flex-col gap-0.5">
+                <span className="text-[15px] font-bold">{option.label}</span>
+                <span className="text-xs text-ink-muted">{option.hint}</span>
+              </span>
+            </motion.button>
+          );
+        })}
+      </div>
+    </BottomSheet>
   );
 }

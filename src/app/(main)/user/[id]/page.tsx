@@ -81,10 +81,10 @@ export default function UserProfilePage() {
                 })
               }
               className={cn(
-                'w-full rounded-lg py-2.5 text-sm font-bold transition-colors',
+                'w-full rounded-sm py-2.5 text-sm font-bold transition-colors',
                 user.isFollowing
                   ? 'bg-surface-light text-text-primary hover:bg-border'
-                  : 'bg-accent text-white hover:bg-accent-hover',
+                  : 'bg-accent text-on-accent hover:bg-accent-hover',
                 toggleFollow.isPending && 'opacity-50 cursor-not-allowed',
               )}
             >

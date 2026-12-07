@@ -17,7 +17,7 @@ export default function OfflinePage() {
       <button
         type="button"
         onClick={() => window.location.reload()}
-        className="bg-accent text-white text-sm font-semibold px-6 py-3 rounded-lg hover:bg-accent-hover transition-colors"
+        className="bg-accent text-on-accent text-sm font-semibold px-6 py-3 rounded-sm hover:bg-accent-hover transition-colors"
       >
         再読み込み
       </button>

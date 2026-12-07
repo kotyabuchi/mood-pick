@@ -141,7 +141,7 @@ export default function ListPage() {
           id="sort-select"
           value={sortBy}
           onChange={(e) => setSortBy(e.target.value as WatchlistSortOption)}
-          className="bg-surface text-text-primary text-sm rounded-lg border border-surface-light px-2 py-1 focus:outline-none focus:ring-1 focus:ring-accent"
+          className="bg-surface text-text-primary text-sm rounded-sm border border-surface-light px-2 py-1 focus:outline-none focus:ring-1 focus:ring-accent"
         >
           {sortOptions.map((option) => (
             <option key={option} value={option}>
