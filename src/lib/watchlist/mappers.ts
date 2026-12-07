@@ -1,3 +1,4 @@
+import type { NewWatchlistItem } from '@/lib/watchlist/repository';
 import type {
   AttentionLevelId,
   ContentDetail,
@@ -6,7 +7,7 @@ import type {
   WatchlistItem,
   WatchStatus,
 } from '@/types';
-import type { WatchlistItemInsert, WatchlistItemRow } from '@/types/database';
+import type { WatchlistItemRow } from '@/types/database';
 
 export function mapRowToWatchlistItem(row: WatchlistItemRow): WatchlistItem {
   return {
@@ -41,7 +42,7 @@ export function parseTmdbIdFromContentId(contentId: string): number | null {
 export function mapContentToInsertRow(
   content: ContentDetail,
   status: WatchStatus = 'want',
-): WatchlistItemInsert {
+): NewWatchlistItem {
   return {
     tmdb_id: content.tmdbId,
     title: content.title,

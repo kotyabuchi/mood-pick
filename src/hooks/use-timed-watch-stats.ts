@@ -3,15 +3,15 @@
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 
-import { useSupabaseClient } from './use-supabase';
+import { useRpc } from './use-rpc';
 
 import { useAuth } from '@/context/auth-context';
 import { createWatchlistApi, watchlistKeys } from '@/lib/watchlist';
 
 export function useTimedWatchStats() {
   const { user } = useAuth();
-  const supabase = useSupabaseClient();
-  const api = useMemo(() => createWatchlistApi(supabase), [supabase]);
+  const rpc = useRpc();
+  const api = useMemo(() => createWatchlistApi(rpc), [rpc]);
 
   return useQuery({
     queryKey: watchlistKeys.timedStats(),

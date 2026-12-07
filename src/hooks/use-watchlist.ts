@@ -3,7 +3,7 @@
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 
-import { useSupabaseClient } from './use-supabase';
+import { useRpc } from './use-rpc';
 
 import { useAuth } from '@/context/auth-context';
 import { createWatchlistApi, watchlistKeys } from '@/lib/watchlist';
@@ -15,8 +15,8 @@ export function useWatchlist(
   options?: { sortBy?: WatchlistSortOption },
 ) {
   const { user } = useAuth();
-  const supabase = useSupabaseClient();
-  const api = useMemo(() => createWatchlistApi(supabase), [supabase]);
+  const rpc = useRpc();
+  const api = useMemo(() => createWatchlistApi(rpc), [rpc]);
   const sortBy = options?.sortBy;
 
   return useQuery({
@@ -28,8 +28,8 @@ export function useWatchlist(
 
 export function useWatchlistItem(tmdbId: number | null) {
   const { user } = useAuth();
-  const supabase = useSupabaseClient();
-  const api = useMemo(() => createWatchlistApi(supabase), [supabase]);
+  const rpc = useRpc();
+  const api = useMemo(() => createWatchlistApi(rpc), [rpc]);
 
   return useQuery({
     queryKey: watchlistKeys.detail(tmdbId ?? 0),
@@ -40,8 +40,8 @@ export function useWatchlistItem(tmdbId: number | null) {
 
 export function useWatchlistStats() {
   const { user } = useAuth();
-  const supabase = useSupabaseClient();
-  const api = useMemo(() => createWatchlistApi(supabase), [supabase]);
+  const rpc = useRpc();
+  const api = useMemo(() => createWatchlistApi(rpc), [rpc]);
 
   return useQuery({
     queryKey: watchlistKeys.stats(),

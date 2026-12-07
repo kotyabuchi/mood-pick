@@ -3,7 +3,7 @@
 import { useMemo } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { useSupabaseClient } from './use-supabase';
+import { useRpc } from './use-rpc';
 
 import { useAuth } from '@/context/auth-context';
 import { followKeys } from '@/lib/follows';
@@ -12,8 +12,8 @@ import { createProfileApi, profileKeys } from '@/lib/profile';
 export function useUpdateProfile() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
-  const supabase = useSupabaseClient();
-  const api = useMemo(() => createProfileApi(supabase), [supabase]);
+  const rpc = useRpc();
+  const api = useMemo(() => createProfileApi(rpc), [rpc]);
 
   return useMutation({
     mutationFn: (updates: {
@@ -34,8 +34,8 @@ export function useUpdateProfile() {
 
 export function useUploadAvatar() {
   const { user } = useAuth();
-  const supabase = useSupabaseClient();
-  const api = useMemo(() => createProfileApi(supabase), [supabase]);
+  const rpc = useRpc();
+  const api = useMemo(() => createProfileApi(rpc), [rpc]);
 
   return useMutation({
     mutationFn: (file: File) => {
@@ -47,8 +47,8 @@ export function useUploadAvatar() {
 
 export function useCheckHandle() {
   const { user } = useAuth();
-  const supabase = useSupabaseClient();
-  const api = useMemo(() => createProfileApi(supabase), [supabase]);
+  const rpc = useRpc();
+  const api = useMemo(() => createProfileApi(rpc), [rpc]);
 
   return useMutation({
     mutationFn: (handle: string) => {

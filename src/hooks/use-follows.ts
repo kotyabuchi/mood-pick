@@ -3,15 +3,15 @@
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 
-import { useSupabaseClient } from './use-supabase';
+import { useRpc } from './use-rpc';
 
 import { useAuth } from '@/context/auth-context';
 import { createFollowsApi, followKeys } from '@/lib/follows';
 
 export function useFollowing(userId?: string) {
   const { user } = useAuth();
-  const supabase = useSupabaseClient();
-  const api = useMemo(() => createFollowsApi(supabase), [supabase]);
+  const rpc = useRpc();
+  const api = useMemo(() => createFollowsApi(rpc), [rpc]);
 
   return useQuery({
     queryKey: followKeys.following(userId ?? ''),
@@ -22,8 +22,8 @@ export function useFollowing(userId?: string) {
 
 export function useFollowers(userId?: string) {
   const { user } = useAuth();
-  const supabase = useSupabaseClient();
-  const api = useMemo(() => createFollowsApi(supabase), [supabase]);
+  const rpc = useRpc();
+  const api = useMemo(() => createFollowsApi(rpc), [rpc]);
 
   return useQuery({
     queryKey: followKeys.followers(userId ?? ''),
@@ -34,8 +34,8 @@ export function useFollowers(userId?: string) {
 
 export function useFollowCounts(userId?: string) {
   const { user } = useAuth();
-  const supabase = useSupabaseClient();
-  const api = useMemo(() => createFollowsApi(supabase), [supabase]);
+  const rpc = useRpc();
+  const api = useMemo(() => createFollowsApi(rpc), [rpc]);
 
   return useQuery({
     queryKey: followKeys.counts(userId ?? ''),
@@ -46,8 +46,8 @@ export function useFollowCounts(userId?: string) {
 
 export function useIsFollowing(targetId?: string) {
   const { user } = useAuth();
-  const supabase = useSupabaseClient();
-  const api = useMemo(() => createFollowsApi(supabase), [supabase]);
+  const rpc = useRpc();
+  const api = useMemo(() => createFollowsApi(rpc), [rpc]);
 
   return useQuery({
     queryKey: followKeys.isFollowing(user?.id ?? '', targetId ?? ''),

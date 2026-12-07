@@ -5,12 +5,14 @@ import path from 'node:path';
 import { createDb } from '@/db/client';
 import { profiles, user } from '@/db/schema';
 
+import type { D1Database } from '@cloudflare/workers-types';
 import type { AppDb } from '@/db/client';
 
 const MIGRATIONS_DIR = path.resolve(__dirname, '../../drizzle/migrations');
 
 interface TestD1 {
   db: AppDb;
+  d1: D1Database;
   dispose: () => Promise<void>;
 }
 
@@ -37,7 +39,11 @@ async function createTestD1(): Promise<TestD1> {
     await d1.batch(statements.map((s) => d1.prepare(s)));
   }
 
-  return { db: createDb(d1), dispose: () => mf.dispose() };
+  return {
+    db: createDb(d1 as unknown as D1Database),
+    d1: d1 as unknown as D1Database,
+    dispose: () => mf.dispose(),
+  };
 }
 
 /** Better Auth の user と profiles をまとめて作る */

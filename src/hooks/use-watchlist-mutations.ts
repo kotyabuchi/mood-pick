@@ -3,7 +3,7 @@
 import { useMemo } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { useSupabaseClient } from './use-supabase';
+import { useRpc } from './use-rpc';
 
 import {
   createWatchlistApi,
@@ -11,13 +11,13 @@ import {
   watchlistKeys,
 } from '@/lib/watchlist';
 
+import type { WatchlistItemChanges } from '@/lib/watchlist/repository';
 import type { ContentDetail, WatchlistItem, WatchStatus } from '@/types';
-import type { WatchlistItemUpdate } from '@/types/database';
 
 export function useAddToWatchlist() {
   const queryClient = useQueryClient();
-  const supabase = useSupabaseClient();
-  const api = useMemo(() => createWatchlistApi(supabase), [supabase]);
+  const rpc = useRpc();
+  const api = useMemo(() => createWatchlistApi(rpc), [rpc]);
 
   return useMutation({
     mutationFn: ({
@@ -69,8 +69,8 @@ export function useAddToWatchlist() {
 
 export function useUpdateWatchlistStatus() {
   const queryClient = useQueryClient();
-  const supabase = useSupabaseClient();
-  const api = useMemo(() => createWatchlistApi(supabase), [supabase]);
+  const rpc = useRpc();
+  const api = useMemo(() => createWatchlistApi(rpc), [rpc]);
 
   return useMutation({
     mutationFn: ({
@@ -78,7 +78,7 @@ export function useUpdateWatchlistStatus() {
       updates,
     }: {
       tmdbId: number;
-      updates: WatchlistItemUpdate;
+      updates: WatchlistItemChanges;
     }) => api.updateWatchlistItem(tmdbId, updates),
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: watchlistKeys.all });
@@ -88,8 +88,8 @@ export function useUpdateWatchlistStatus() {
 
 export function useUpdateMemo() {
   const queryClient = useQueryClient();
-  const supabase = useSupabaseClient();
-  const api = useMemo(() => createWatchlistApi(supabase), [supabase]);
+  const rpc = useRpc();
+  const api = useMemo(() => createWatchlistApi(rpc), [rpc]);
 
   return useMutation({
     mutationFn: ({ tmdbId, memo }: { tmdbId: number; memo: string | null }) =>
@@ -102,8 +102,8 @@ export function useUpdateMemo() {
 
 export function useRemoveFromWatchlist() {
   const queryClient = useQueryClient();
-  const supabase = useSupabaseClient();
-  const api = useMemo(() => createWatchlistApi(supabase), [supabase]);
+  const rpc = useRpc();
+  const api = useMemo(() => createWatchlistApi(rpc), [rpc]);
 
   return useMutation({
     mutationFn: (tmdbId: number) => api.removeWatchlistItem(tmdbId),

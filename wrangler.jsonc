@@ -3,6 +3,9 @@
   "name": "mood-pick",
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat"],
+  "vars": {
+    "BETTER_AUTH_URL": "https://mood-pick.kotyabuchi.workers.dev"
+  },
   "main": ".open-next/worker.js",
   "assets": {
     "directory": ".open-next/assets",

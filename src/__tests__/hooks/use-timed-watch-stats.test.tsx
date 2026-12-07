@@ -9,8 +9,8 @@ vi.mock('@/context/auth-context', () => ({
   useAuth: () => ({ user: mockUser }),
 }));
 
-vi.mock('@/hooks/use-supabase', () => ({
-  useSupabaseClient: () => ({}),
+vi.mock('@/hooks/use-rpc', () => ({
+  useRpc: () => vi.fn(),
 }));
 
 const mockTimedStats = { thisMonth: 5, thisYear: 20 };

@@ -19,10 +19,6 @@ export default withSerwist({
         protocol: 'https',
         hostname: 'image.tmdb.org',
       },
-      {
-        protocol: 'https',
-        hostname: '*.supabase.co',
-      },
     ],
   },
 });

@@ -46,19 +46,20 @@ const serwist = new Serwist({
         maxEntries: 50,
       }),
     },
-    // Supabase API: NetworkOnly
+    // 認証・データ API: NetworkOnly
     {
-      matcher: ({ url }) => url.hostname.includes('supabase'),
+      matcher: ({ url }) =>
+        url.origin === self.location.origin &&
+        (url.pathname.startsWith('/api/auth') ||
+          url.pathname.startsWith('/api/rpc')),
       handler: new NetworkOnly(),
     },
-    // 認証系ページ (login, signup): NetworkFirst
+    // ログインページ: NetworkFirst
     {
       matcher: ({ request, url }) =>
         request.destination === 'document' &&
         url.origin === self.location.origin &&
-        (url.pathname.startsWith('/login') ||
-          url.pathname.startsWith('/signup') ||
-          url.pathname.startsWith('/forgot-password')),
+        url.pathname.startsWith('/login'),
       handler: new NetworkFirst({
         cacheName: 'auth-pages',
         maxAgeSeconds: 24 * 60 * 60,

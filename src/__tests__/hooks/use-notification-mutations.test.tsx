@@ -6,8 +6,8 @@ import type { ReactNode } from 'react';
 
 // --- Mocks ---
 
-vi.mock('@/hooks/use-supabase', () => ({
-  useSupabaseClient: () => ({}),
+vi.mock('@/hooks/use-rpc', () => ({
+  useRpc: () => vi.fn(),
 }));
 
 const mockApi = {

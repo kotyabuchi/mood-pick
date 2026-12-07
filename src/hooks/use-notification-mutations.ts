@@ -3,7 +3,7 @@
 import { useMemo } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { useSupabaseClient } from './use-supabase';
+import { useRpc } from './use-rpc';
 
 import { createNotificationsApi, notificationKeys } from '@/lib/notifications';
 
@@ -11,8 +11,8 @@ import type { Notification } from '@/types';
 
 export function useMarkAsRead() {
   const queryClient = useQueryClient();
-  const supabase = useSupabaseClient();
-  const api = useMemo(() => createNotificationsApi(supabase), [supabase]);
+  const rpc = useRpc();
+  const api = useMemo(() => createNotificationsApi(rpc), [rpc]);
 
   return useMutation({
     mutationFn: (id: string) => api.markAsRead(id),
@@ -57,8 +57,8 @@ export function useMarkAsRead() {
 
 export function useMarkAllAsRead() {
   const queryClient = useQueryClient();
-  const supabase = useSupabaseClient();
-  const api = useMemo(() => createNotificationsApi(supabase), [supabase]);
+  const rpc = useRpc();
+  const api = useMemo(() => createNotificationsApi(rpc), [rpc]);
 
   return useMutation({
     mutationFn: () => api.markAllAsRead(),

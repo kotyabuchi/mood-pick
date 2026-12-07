@@ -15,8 +15,9 @@ MoodPick — 気分で映画・ドラマを選ぶウォッチリストPWA。Next
 | `pnpm check` | Biome lint + format 一括実行 |
 | `pnpm test` | Vitest 全テスト実行 |
 | `pnpm test:e2e` | Playwright E2E テスト |
-| `supabase db push` | マイグレーションをリモートに適用 |
-| `supabase gen types typescript --linked > src/types/database.ts` | DB型自動生成 |
+| `pnpm db:generate` | `src/db/schema.ts` から D1 マイグレーションを生成 |
+| `pnpm db:migrate:local` / `pnpm db:migrate:remote` | D1 マイグレーションを適用 |
+| `pnpm build:cloudflare` / `pnpm preview` | Workers 向けビルド / ローカル確認 |
 
 単一テスト実行: `pnpm vitest run src/__tests__/ファイル名.test.tsx`
 
@@ -24,7 +25,8 @@ MoodPick — 気分で映画・ドラマを選ぶウォッチリストPWA。Next
 
 - **Framework**: Next.js 16 (App Router, Turbopack) / React 19 / TypeScript strict
 - **Styling**: Tailwind CSS v4 (CSS-first `@theme`, PostCSS)
-- **Database/Auth**: Supabase (Auth SSR + DB)
+- **Database/Auth**: Cloudflare D1 (Drizzle ORM) + Better Auth (Google ログインのみ) / R2 (アバター)
+- **Hosting**: Cloudflare Workers (OpenNext)。main へのマージで Workers Builds が自動デプロイ
 - **External API**: TMDb API (API Routeでプロキシ)
 - **State**: React Query (クライアント側キャッシュ)
 - **PWA**: Serwist (Service Worker)
@@ -46,7 +48,9 @@ src/
 ├── context/                # AuthContext
 ├── hooks/                  # カスタムフック
 ├── lib/
-│   ├── supabase/           # client.ts, server.ts, middleware.ts
+│   ├── auth/               # Better Auth (server.ts, client.ts)
+│   ├── rpc/                # /api/rpc のクライアント
+│   ├── server/             # RPC ハンドラー, サーバー共通処理
 │   ├── tmdb/               # client.ts, server.ts, mappers.ts
 │   └── watchlist/          # api.ts (DI対応), mappers.ts, query-keys.ts
 ├── test/                   # テストヘルパー
@@ -57,10 +61,10 @@ src/
 
 | パターン | 概要 | 詳細参照 |
 |---------|------|---------|
-| DBアクセス | `createClient()` + Supabase生成型 | `architecture.md` |
-| データ取得 | Server: Supabase直接 / Client: React Query | `architecture.md` |
+| DBアクセス | クライアント → `/api/rpc` → `src/lib/*/repository.ts` (ログインユーザーで絞る) | `architecture.md` |
+| データ取得 | Client: React Query + `/api/rpc` | `architecture.md` |
 | TMDbプロキシ | `/api/tmdb/*` 経由でAPIキー隠蔽 | `architecture.md` |
-| Auth | Middleware でセッション管理 + リダイレクト | `architecture.md` |
+| Auth | Better Auth。Middleware は Cookie の有無でリダイレクトのみ | `architecture.md` |
 | 型の導出 | Supabase生成型 / `z.infer` を Single Source of Truth | `typescript-rules.md` |
 | 楽観的更新 | `useTransition` + `useOptimistic` | `react-form-patterns.md` |
 | パスエイリアス | `@/*` → `src/*` | - |
@@ -100,8 +104,14 @@ src/
 
 ## Environment Variables
 
+Worker のシークレット (Cloudflare ダッシュボード → mood-pick → 設定 → 変数とシークレット。ローカルは `.dev.vars`):
+
 ```
-NEXT_PUBLIC_SUPABASE_URL      # Supabase プロジェクトURL
-NEXT_PUBLIC_SUPABASE_ANON_KEY # Supabase Anon Key
-TMDB_API_KEY                  # TMDb APIキー (サーバー専用、NEXT_PUBLIC_ 不可)
+BETTER_AUTH_SECRET    # Better Auth の署名用ランダム文字列
+GOOGLE_CLIENT_ID      # Google OAuth クライアント
+GOOGLE_CLIENT_SECRET  # Google OAuth クライアント
+ALLOWED_EMAILS        # ログインを許可するメールアドレス (カンマ区切り)
+TMDB_API_KEY          # TMDb APIキー (サーバー専用、NEXT_PUBLIC_ 不可)
 ```
+
+`BETTER_AUTH_URL` は `wrangler.jsonc` の `vars`。D1 (`DB`) と R2 (`AVATARS`) は `wrangler.jsonc` のバインディング。

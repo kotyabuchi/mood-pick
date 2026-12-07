@@ -24,8 +24,8 @@ vi.mock('@/context/auth-context', () => ({
   useAuth: () => ({ user: { id: 'user-1', email: 'test@test.com' } }),
 }));
 
-vi.mock('@/hooks/use-supabase', () => ({
-  useSupabaseClient: () => ({}),
+vi.mock('@/hooks/use-rpc', () => ({
+  useRpc: () => vi.fn(),
 }));
 
 vi.mock('@/hooks/use-profile', () => ({
