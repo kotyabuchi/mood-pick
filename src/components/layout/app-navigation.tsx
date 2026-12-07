@@ -8,7 +8,7 @@ import {
   RssIcon,
   UserIcon,
 } from '@phosphor-icons/react/ssr';
-import { motion } from 'motion/react';
+import { m } from 'motion/react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
@@ -59,7 +59,7 @@ export function AppNavigation() {
                 )}
               >
                 {isActive && (
-                  <motion.span
+                  <m.span
                     layoutId="sidebar-active"
                     aria-hidden="true"
                     className="absolute inset-0 rounded-sm bg-paper"

@@ -8,7 +8,7 @@ import {
   TrashIcon,
   XCircleIcon,
 } from '@phosphor-icons/react/ssr';
-import { motion } from 'motion/react';
+import { m } from 'motion/react';
 
 import { BottomSheet } from './bottom-sheet';
 
@@ -161,7 +161,7 @@ export function StatusChangeDialog({
         {filteredOptions.map((option, index) => {
           const Icon = option.icon;
           return (
-            <motion.button
+            <m.button
               key={option.id}
               type="button"
               onClick={() => handleSelect(option.id)}
@@ -185,7 +185,7 @@ export function StatusChangeDialog({
                 <span className="text-[15px] font-bold">{option.label}</span>
                 <span className="text-xs text-ink-muted">{option.hint}</span>
               </span>
-            </motion.button>
+            </m.button>
           );
         })}
       </div>

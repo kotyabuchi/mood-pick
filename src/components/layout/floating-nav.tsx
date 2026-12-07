@@ -12,7 +12,7 @@ import {
 } from '@phosphor-icons/react/ssr';
 import {
   AnimatePresence,
-  motion,
+  m,
   useMotionValueEvent,
   useReducedMotion,
   useScroll,
@@ -90,7 +90,7 @@ export function FloatingNav() {
   useEffect(() => {
     setQuickOpen(false);
     setCompact(false);
-  }, [pathname]);
+  }, [pathname, setCompact]);
 
   useEffect(() => {
     if (!quickOpen) return;
@@ -107,13 +107,13 @@ export function FloatingNav() {
   const spring = reduceMotion
     ? { duration: 0 }
     : { duration: 0.36, ease: EASE };
-  const fabSize = compact ? 52 : 68;
+  const fabScale = compact ? 52 / 68 : 1;
 
   return (
     <>
       <AnimatePresence>
         {quickOpen && (
-          <motion.button
+          <m.button
             type="button"
             aria-label="クイック操作を閉じる"
             tabIndex={-1}
@@ -130,7 +130,7 @@ export function FloatingNav() {
       <div className="lg:hidden fixed left-4 right-4 bottom-[calc(env(safe-area-inset-bottom)+20px)] z-50 flex items-end justify-between gap-2.5 pointer-events-none">
         <AnimatePresence mode="popLayout" initial={false}>
           {compact ? (
-            <motion.nav
+            <m.nav
               key="mini"
               aria-label="メインメニュー"
               initial={{ opacity: 0, scale: 0.9, y: 8 }}
@@ -154,9 +154,9 @@ export function FloatingNav() {
                   {currentTab.label}
                 </span>
               </button>
-            </motion.nav>
+            </m.nav>
           ) : (
-            <motion.nav
+            <m.nav
               key="full"
               aria-label="メインメニュー"
               initial={{ opacity: 0, scale: 0.92, y: 8 }}
@@ -170,7 +170,7 @@ export function FloatingNav() {
               )}
             >
               <div className="relative flex gap-[2px]" style={{ padding: PAD }}>
-                <motion.span
+                <m.span
                   aria-hidden="true"
                   className="absolute top-[5px] bottom-[5px] left-0 rounded-[29px] bg-paper shadow-[0_2px_8px_rgba(0,0,0,0.25)]"
                   style={{ width: ON_W }}
@@ -182,16 +182,10 @@ export function FloatingNav() {
                   const active = index === current;
                   const Icon = tab.icon;
                   return (
-                    <motion.div
+                    <div
                       key={tab.href}
-                      initial={false}
-                      animate={{ width: active ? ON_W : OFF_W }}
-                      transition={
-                        reduceMotion
-                          ? { duration: 0 }
-                          : { duration: 0.32, ease: EASE }
-                      }
-                      className="relative z-[1] shrink-0"
+                      style={{ width: active ? ON_W : OFF_W }}
+                      className="relative z-[1] shrink-0 transition-[width] duration-[320ms] ease-ticket motion-reduce:transition-none"
                     >
                       <Link
                         href={tab.href}
@@ -204,7 +198,7 @@ export function FloatingNav() {
                             : 'text-[#BDB4A4] hover:text-text-primary',
                         )}
                       >
-                        <motion.span
+                        <m.span
                           className="flex"
                           initial={false}
                           animate={{ y: active ? -8 : 0 }}
@@ -219,8 +213,8 @@ export function FloatingNav() {
                             weight={active ? 'bold' : 'regular'}
                             aria-hidden="true"
                           />
-                        </motion.span>
-                        <motion.span
+                        </m.span>
+                        <m.span
                           aria-hidden="true"
                           className="absolute inset-x-0 bottom-2 text-center text-xs font-bold whitespace-nowrap"
                           initial={false}
@@ -239,20 +233,20 @@ export function FloatingNav() {
                           }
                         >
                           {tab.label}
-                        </motion.span>
+                        </m.span>
                       </Link>
-                    </motion.div>
+                    </div>
                   );
                 })}
               </div>
-            </motion.nav>
+            </m.nav>
           )}
         </AnimatePresence>
 
         <div className="relative pointer-events-auto">
           <AnimatePresence>
             {quickOpen && (
-              <motion.section
+              <m.section
                 id="quick-actions"
                 aria-label="クイック操作"
                 initial={{ opacity: 0, y: 16, scale: 0.92, rotate: 2 }}
@@ -272,7 +266,7 @@ export function FloatingNav() {
                 {QUICK_ACTIONS.map((action, index) => {
                   const Icon = action.icon;
                   return (
-                    <motion.div
+                    <m.div
                       key={action.href}
                       initial={{ opacity: 0, x: 12 }}
                       animate={{ opacity: 1, x: 0 }}
@@ -289,14 +283,14 @@ export function FloatingNav() {
                         />
                         {action.label}
                       </Link>
-                    </motion.div>
+                    </m.div>
                   );
                 })}
-              </motion.section>
+              </m.section>
             )}
           </AnimatePresence>
 
-          <motion.button
+          <m.button
             ref={fabRef}
             type="button"
             onClick={() => setQuickOpen((open) => !open)}
@@ -308,18 +302,18 @@ export function FloatingNav() {
             whileTap={{ scale: 0.92 }}
             initial={false}
             animate={{
-              width: fabSize,
-              height: fabSize,
+              scale: fabScale,
               rotate: quickOpen ? 45 : 0,
               backgroundColor: quickOpen
                 ? 'rgba(142, 47, 53, 1)'
                 : 'rgba(42, 38, 34, 0.78)',
             }}
             transition={spring}
-            className="rounded-full flex items-center justify-center text-text-primary backdrop-blur-[18px] backdrop-saturate-[1.3] shadow-[inset_0_1px_0_rgba(239,230,210,0.08),0_12px_32px_rgba(0,0,0,0.45)]"
+            style={{ originX: 1, originY: 1 }}
+            className="h-[68px] w-[68px] rounded-full flex items-center justify-center text-text-primary backdrop-blur-[18px] backdrop-saturate-[1.3] shadow-[inset_0_1px_0_rgba(239,230,210,0.08),0_12px_32px_rgba(0,0,0,0.45)]"
           >
             <PlusIcon size={24} weight="bold" aria-hidden="true" />
-          </motion.button>
+          </m.button>
         </div>
       </div>
     </>

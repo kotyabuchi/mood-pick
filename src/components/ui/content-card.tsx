@@ -1,7 +1,7 @@
 'use client';
 
 import { memo } from 'react';
-import { motion } from 'motion/react';
+import { m } from 'motion/react';
 import Image from 'next/image';
 import Link from 'next/link';
 
@@ -62,7 +62,7 @@ function ContentCardInner({
       .join(' · ');
     const stream = item.streaming[0];
     return (
-      <motion.div
+      <m.div
         whileHover={{ y: -2 }}
         whileTap={{ scale: 0.985 }}
         transition={{ type: 'spring', stiffness: 500, damping: 30 }}
@@ -145,14 +145,14 @@ function ContentCardInner({
             className="ticket-notch -bottom-[7px] right-[71px] h-3.5 w-3.5"
           />
         </Link>
-      </motion.div>
+      </m.div>
     );
   }
 
   if (variant === 'poster') {
     return (
       <Link href={cardLink} className="block group">
-        <motion.div
+        <m.div
           whileHover={{ y: -4, rotate: -0.6 }}
           whileTap={{ scale: 0.97 }}
           transition={{ type: 'spring', stiffness: 400, damping: 25 }}
@@ -165,7 +165,7 @@ function ContentCardInner({
             className="object-cover"
             sizes="(max-width: 768px) 33vw, 200px"
           />
-        </motion.div>
+        </m.div>
         <p className="text-[13px] font-bold text-text-primary mt-1.5 line-clamp-1">
           {item.title}
         </p>

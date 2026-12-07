@@ -1,6 +1,6 @@
 'use client';
 
-import { motion } from 'motion/react';
+import { m } from 'motion/react';
 
 import { useTicketTear } from './use-ticket-tear';
 
@@ -46,7 +46,7 @@ export function TearTicketButton({
 
   return (
     <div ref={scope} className={cn('relative flex h-14', className)}>
-      <motion.button
+      <m.button
         type="button"
         data-tear="main"
         onClick={handleClick}
@@ -55,7 +55,7 @@ export function TearTicketButton({
         className="flex-1 flex items-center justify-center gap-2 rounded-l-sm bg-accent text-on-accent text-base font-bold tracking-wider hover:bg-accent-hover transition-colors disabled:opacity-60"
       >
         {children}
-      </motion.button>
+      </m.button>
       <span
         aria-hidden="true"
         data-tear="stub"

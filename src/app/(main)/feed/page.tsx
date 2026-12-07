@@ -5,6 +5,7 @@ import { UsersIcon } from '@phosphor-icons/react/ssr';
 import Image from 'next/image';
 import Link from 'next/link';
 
+import { HeaderActions } from '@/components/layout/header-actions';
 import { AddToWatchlistDialog } from '@/components/ui/add-to-watchlist-dialog';
 import { EmptyState } from '@/components/ui/empty-state';
 import { ScreenHeader } from '@/components/ui/screen-header';
@@ -125,7 +126,7 @@ export default function FeedPage() {
 
   return (
     <div className="max-w-4xl mx-auto">
-      <ScreenHeader title="フィード" />
+      <ScreenHeader title="フィード" rightAction={<HeaderActions />} />
 
       <div className="pt-2 pb-8">
         {(FORCE_SKELETON || isLoading) && <FeedCardSkeleton />}{' '}

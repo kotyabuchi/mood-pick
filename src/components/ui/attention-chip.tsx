@@ -1,6 +1,6 @@
 'use client';
 
-import { motion } from 'motion/react';
+import { m } from 'motion/react';
 
 import { cn } from '@/lib/cn';
 
@@ -12,7 +12,7 @@ interface AttentionChipProps {
 
 export function AttentionChip({ item, selected, onPress }: AttentionChipProps) {
   return (
-    <motion.button
+    <m.button
       type="button"
       onClick={onPress}
       aria-pressed={selected}
@@ -25,6 +25,6 @@ export function AttentionChip({ item, selected, onPress }: AttentionChipProps) {
       )}
     >
       {item.label}
-    </motion.button>
+    </m.button>
   );
 }

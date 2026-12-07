@@ -4,15 +4,18 @@ import { useCallback, useRef, useState } from 'react';
 import {
   CaretLeftIcon,
   DotsThreeIcon,
+  PlayIcon,
   WarningCircleIcon,
 } from '@phosphor-icons/react/ssr';
+import { AnimatePresence, m } from 'motion/react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
+import { TearTicketButton } from '@/components/ticket/tear-ticket-button';
 import { AddToWatchlistDialog } from '@/components/ui/add-to-watchlist-dialog';
 import { EmptyState } from '@/components/ui/empty-state';
-import { MoodChip } from '@/components/ui/mood-chip';
+import { MoodStamp } from '@/components/ui/mood-stamp';
 import { DetailSkeleton, FORCE_SKELETON } from '@/components/ui/skeletons';
 import { StatusChangeDialog } from '@/components/ui/status-change-dialog';
 import { StreamingBadge } from '@/components/ui/streaming-badge';
@@ -22,6 +25,7 @@ import { useContentDetail } from '@/hooks/use-content-detail';
 import { useWatchlistItem } from '@/hooks/use-watchlist';
 import { useUpdateMemo } from '@/hooks/use-watchlist-mutations';
 import { cn } from '@/lib/cn';
+import { formatRuntime } from '@/lib/ticket';
 
 import type { ContentType, MoodId } from '@/types';
 
@@ -43,7 +47,6 @@ export function DetailClient({ tmdbId, contentType }: DetailClientProps) {
   const watchlistItem = watchlistData;
 
   const [synopsisExpanded, setSynopsisExpanded] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
   const [addDialogOpen, setAddDialogOpen] = useState(false);
   const [statusDialogOpen, setStatusDialogOpen] = useState(false);
   const [watchProvidersOpen, setWatchProvidersOpen] = useState(false);
@@ -62,6 +65,7 @@ export function DetailClient({ tmdbId, contentType }: DetailClientProps) {
   }, [item, watchlistItem]);
 
   const memoRef = useRef<HTMLTextAreaElement>(null);
+  const resetTearRef = useRef<(() => void) | null>(null);
 
   const handleMemoBlur = useCallback(() => {
     if (watchlistItem && memoRef.current) {
@@ -110,122 +114,137 @@ export function DetailClient({ tmdbId, contentType }: DetailClientProps) {
     }
   })();
 
-  const moodChips = Moods.filter((m) => item.moodTags.includes(m.id as MoodId));
+  const moodIds = Moods.filter((m) =>
+    item.moodTags.includes(m.id as MoodId),
+  ).map((m) => m.id as MoodId);
+
+  const meta = [
+    item.year ? String(item.year) : null,
+    item.runtime ? formatRuntime(item.runtime) : null,
+    item.genre || null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
 
   return (
     <div className="relative min-h-screen">
-      <div className="pb-20">
-        {/* ポスター + グラデーション */}
-        <div className="relative">
-          <div className="relative w-full aspect-[2/3] max-h-[60vh] overflow-hidden">
+      <div className="pb-10">
+        {/* 背景 (ポスターをぼかして劇場の幕のように) */}
+        <div className="relative h-[210px] overflow-hidden lg:rounded-b-md">
+          <m.div
+            initial={{ scale: 1.15, opacity: 0 }}
+            animate={{ scale: 1.05, opacity: 1 }}
+            transition={{ duration: 0.9, ease: [0.3, 0.7, 0.2, 1] }}
+            className="absolute inset-0"
+          >
             <Image
               src={item.posterUrl}
-              alt={item.title}
+              alt=""
               fill
-              className="object-cover"
+              className="object-cover blur-[2px] brightness-[0.55]"
               sizes="100vw"
               priority
             />
-          </div>
-          {/* グラデーションオーバーレイ */}
-          <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-background to-transparent" />
+          </m.div>
+          <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-background to-transparent" />
 
           {/* ヘッダーオーバーレイ */}
-          <div className="absolute top-0 left-0 right-0 flex items-center justify-between px-4 py-3">
+          <div className="absolute top-0 left-0 right-0 flex items-center justify-between px-5 pt-4">
             <button
               type="button"
               onClick={handleBack}
               data-testid="back-button"
-              className="text-on-accent hover:text-text-secondary bg-black/30 rounded-full p-1"
+              aria-label="戻る"
+              className="flex h-11 w-11 items-center justify-center rounded-sm bg-background/90 text-text-primary hover:text-gold transition-colors"
             >
-              <CaretLeftIcon size={24} />
+              <CaretLeftIcon size={20} aria-hidden="true" />
             </button>
-            <div className="relative">
-              <button
-                type="button"
-                onClick={() => setMenuOpen((v) => !v)}
-                data-testid="menu-button"
-                className="text-on-accent hover:text-text-secondary bg-black/30 rounded-full p-1"
-              >
-                <DotsThreeIcon size={24} />
-              </button>
-              {menuOpen && (
-                <>
-                  <button
-                    type="button"
-                    className="fixed inset-0 z-40 appearance-none bg-transparent border-none cursor-default"
-                    onClick={() => setMenuOpen(false)}
-                    aria-label="メニューを閉じる"
-                  />
-                  <div className="absolute right-0 top-10 bg-surface rounded-sm shadow-lg z-50 min-w-[160px]">
-                    {watchlistItem && (
-                      <>
-                        <button
-                          type="button"
-                          className="w-full text-left px-4 py-3 text-sm text-text-primary hover:bg-surface-light"
-                          onClick={() => {
-                            setMenuOpen(false);
-                            setStatusDialogOpen(true);
-                          }}
-                        >
-                          ステータス変更
-                        </button>
-                        <div className="border-t border-border" />
-                      </>
-                    )}
-                    <Link
-                      href={`/recommend/${item.id}`}
-                      className="block px-4 py-3 text-sm text-text-primary hover:bg-surface-light"
-                      onClick={() => setMenuOpen(false)}
-                    >
-                      友達におすすめ
-                    </Link>
-                  </div>
-                </>
-              )}
-            </div>
+            <DetailMenu
+              itemId={item.id}
+              canChangeStatus={!!watchlistItem}
+              onChangeStatus={() => setStatusDialogOpen(true)}
+            />
           </div>
         </div>
 
         {/* コンテンツ情報 */}
-        <div className="px-4 -mt-4 relative z-10 max-w-4xl mx-auto lg:px-0">
-          <h1 className="text-2xl font-bold text-text-primary">{item.title}</h1>
-
-          <p className="text-xs text-text-secondary mt-1">
-            {[item.year, item.genre, item.runtime ? `${item.runtime}分` : null]
-              .filter(Boolean)
-              .join(' · ')}
-          </p>
-
-          {/* 配信サービスバッジ */}
-          <div className="flex flex-wrap gap-2 mt-3">
-            {item.streaming.map((s) => (
-              <StreamingBadge
-                key={s.service}
-                service={s.service}
-                expiresAt={s.expiresAt}
-                size="md"
+        <div className="relative z-10 -mt-16 flex flex-col gap-5 px-5 max-w-4xl mx-auto lg:px-0">
+          <div className="flex items-end gap-4">
+            <m.div
+              initial={{ y: 24, rotate: -3, opacity: 0 }}
+              animate={{ y: 0, rotate: 0, opacity: 1 }}
+              transition={{ type: 'spring', stiffness: 220, damping: 20 }}
+              className="relative h-[156px] w-[104px] shrink-0 overflow-hidden rounded-[2px] border-[3px] border-paper bg-surface-light shadow-[0_12px_28px_rgba(0,0,0,0.5)]"
+            >
+              <Image
+                src={item.posterUrl}
+                alt={item.title}
+                fill
+                className="object-cover"
+                sizes="104px"
               />
-            ))}
+            </m.div>
+            <m.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.12, duration: 0.45 }}
+              className="flex min-w-0 flex-col gap-1.5 pb-0.5"
+            >
+              <h1 className="font-serif font-extrabold text-2xl leading-snug text-text-primary">
+                {item.title}
+              </h1>
+              {meta && (
+                <p className="font-mono text-xs text-text-secondary">{meta}</p>
+              )}
+              {moodIds.length > 0 && (
+                <div className="flex flex-wrap gap-1.5">
+                  {moodIds.map((moodId) => (
+                    <MoodStamp
+                      key={moodId}
+                      moodId={moodId}
+                      variant="filled"
+                      size="md"
+                    />
+                  ))}
+                </div>
+              )}
+            </m.div>
           </div>
 
-          {/* MOODS */}
-          {moodChips.length > 0 && (
-            <div className="mt-4">
-              <p className="text-xs font-semibold text-text-secondary mb-2">
-                MOODS
+          {/* 主要アクション */}
+          <div className="flex flex-col gap-3">
+            <TearTicketButton
+              onTear={({ reset }) => {
+                resetTearRef.current = reset;
+                setWatchProvidersOpen(true);
+              }}
+            >
+              <PlayIcon size={14} weight="fill" aria-hidden="true" />
+              今すぐ見る
+            </TearTicketButton>
+            <button
+              type="button"
+              onClick={handleStatusAction}
+              className="h-12 rounded-sm border border-gold text-[15px] text-gold-light hover:bg-gold-subtle transition-colors"
+            >
+              {statusLabel}
+            </button>
+          </div>
+
+          {/* 配信サービス */}
+          {item.streaming.length > 0 && (
+            <div className="flex flex-col gap-2.5">
+              <p className="text-[13px] text-text-secondary">
+                <span className="font-mono text-gold">NOW SHOWING </span>
+                配信中
               </p>
               <div className="flex flex-wrap gap-2">
-                {moodChips.map((mood) => (
-                  <MoodChip
-                    key={mood.id}
-                    mood={{
-                      id: mood.id,
-                      icon: mood.icon,
-                      label: mood.shortLabel,
-                    }}
-                    selected
-                    onPress={() => {}}
+                {item.streaming.map((s) => (
+                  <StreamingBadge
+                    key={s.service}
+                    service={s.service}
+                    expiresAt={s.expiresAt}
+                    size="md"
                   />
                 ))}
               </div>
@@ -233,13 +252,14 @@ export function DetailClient({ tmdbId, contentType }: DetailClientProps) {
           )}
 
           {/* あらすじ */}
-          <div className="mt-4">
-            <h2 className="text-lg font-bold text-text-primary mb-2">
+          <section className="flex flex-col gap-2">
+            <h2 className="text-[13px] text-text-secondary">
+              <span className="font-mono text-gold">STORY </span>
               あらすじ
             </h2>
             <p
               className={cn(
-                'text-sm text-text-secondary leading-relaxed',
+                'text-sm leading-[1.75] text-[#D8CFBD]',
                 !synopsisExpanded && 'line-clamp-3',
               )}
             >
@@ -249,44 +269,33 @@ export function DetailClient({ tmdbId, contentType }: DetailClientProps) {
               <button
                 type="button"
                 onClick={() => setSynopsisExpanded(true)}
-                className="text-xs text-gold mt-1 hover:text-gold-light"
+                className="self-start text-xs text-gold hover:text-gold-light"
               >
                 もっと見る
               </button>
             )}
-          </div>
+          </section>
 
           {/* メモ */}
-          <div className="mt-4">
-            <h2 className="text-lg font-bold text-text-primary mb-2">メモ</h2>
+          <section className="flex flex-col gap-2">
+            <label
+              htmlFor="detail-memo"
+              className="text-[13px] text-text-secondary"
+            >
+              <span className="font-mono text-gold">MEMO </span>
+              メモ
+            </label>
             <textarea
+              id="detail-memo"
               ref={memoRef}
-              className="w-full bg-surface-light rounded-sm p-3 text-sm text-text-primary placeholder:text-text-disabled outline-none resize-none"
+              className="w-full resize-none rounded-sm border border-dashed border-[#6A6052] bg-transparent px-3.5 py-3 text-sm text-text-primary placeholder:text-text-disabled outline-none focus:border-gold"
               placeholder="この作品についてのメモを残す..."
               rows={3}
               defaultValue={watchlistItem?.memo ?? ''}
               onBlur={handleMemoBlur}
             />
-          </div>
+          </section>
         </div>
-      </div>
-
-      {/* 固定ボトムバー */}
-      <div className="fixed bottom-16 lg:bottom-0 left-0 right-0 bg-surface border-t border-border px-4 py-3 flex gap-3 z-30">
-        <button
-          type="button"
-          onClick={handleStatusAction}
-          className="flex-1 py-3 rounded-sm border border-border text-sm font-semibold text-text-primary hover:bg-surface-light transition-colors"
-        >
-          {statusLabel}
-        </button>
-        <button
-          type="button"
-          onClick={() => setWatchProvidersOpen(true)}
-          className="flex-1 py-3 rounded-sm bg-accent text-sm font-semibold text-on-accent hover:bg-accent-hover transition-colors"
-        >
-          今すぐ見る
-        </button>
       </div>
 
       <AddToWatchlistDialog
@@ -304,14 +313,87 @@ export function DetailClient({ tmdbId, contentType }: DetailClientProps) {
         />
       )}
 
-      {watchProvidersOpen && (
-        <WatchProvidersSheet
-          open={watchProvidersOpen}
-          onOpenChange={setWatchProvidersOpen}
-          tmdbId={tmdbId}
-          contentType={type === 'anime' ? 'tv' : type}
-        />
-      )}
+      <WatchProvidersSheet
+        open={watchProvidersOpen}
+        onOpenChange={(open) => {
+          setWatchProvidersOpen(open);
+          if (!open) resetTearRef.current?.();
+        }}
+        tmdbId={tmdbId}
+        contentType={type === 'anime' ? 'tv' : type}
+      />
+    </div>
+  );
+}
+
+interface DetailMenuProps {
+  itemId: string;
+  canChangeStatus: boolean;
+  onChangeStatus: () => void;
+}
+
+/** 右上の「…」メニュー (紙のポップオーバー) */
+function DetailMenu({
+  itemId,
+  canChangeStatus,
+  onChangeStatus,
+}: DetailMenuProps) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  return (
+    <div className="relative">
+      <button
+        type="button"
+        onClick={() => setMenuOpen((v) => !v)}
+        data-testid="menu-button"
+        aria-label="メニュー"
+        aria-expanded={menuOpen}
+        className="flex h-11 w-11 items-center justify-center rounded-sm bg-background/90 text-text-primary hover:text-gold transition-colors"
+      >
+        <DotsThreeIcon size={22} aria-hidden="true" />
+      </button>
+      <AnimatePresence>
+        {menuOpen && (
+          <>
+            <button
+              type="button"
+              className="fixed inset-0 z-40 appearance-none bg-transparent border-none cursor-default"
+              onClick={() => setMenuOpen(false)}
+              aria-label="メニューを閉じる"
+            />
+            <m.div
+              initial={{ opacity: 0, y: -6, scale: 0.95 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -4, scale: 0.97 }}
+              transition={{ duration: 0.18 }}
+              style={{ originX: 1, originY: 0 }}
+              className="theme-paper absolute right-0 top-12 z-50 min-w-[180px] overflow-hidden rounded-md bg-paper text-ink shadow-[0_18px_40px_rgba(0,0,0,0.5)]"
+            >
+              {canChangeStatus && (
+                <>
+                  <button
+                    type="button"
+                    className="w-full text-left px-4 py-3 text-sm font-bold hover:bg-paper-light"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      onChangeStatus();
+                    }}
+                  >
+                    ステータス変更
+                  </button>
+                  <div className="border-t border-dashed border-perforation" />
+                </>
+              )}
+              <Link
+                href={`/recommend/${itemId}`}
+                className="block px-4 py-3 text-sm font-bold hover:bg-paper-light"
+                onClick={() => setMenuOpen(false)}
+              >
+                友達におすすめ
+              </Link>
+            </m.div>
+          </>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

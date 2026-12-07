@@ -1,6 +1,6 @@
 'use client';
 
-import { motion } from 'motion/react';
+import { m } from 'motion/react';
 
 import { cn } from '@/lib/cn';
 
@@ -12,7 +12,7 @@ interface DurationChipProps {
 
 export function DurationChip({ item, selected, onPress }: DurationChipProps) {
   return (
-    <motion.button
+    <m.button
       type="button"
       onClick={onPress}
       aria-pressed={selected}
@@ -25,6 +25,6 @@ export function DurationChip({ item, selected, onPress }: DurationChipProps) {
       )}
     >
       {item.label}
-    </motion.button>
+    </m.button>
   );
 }

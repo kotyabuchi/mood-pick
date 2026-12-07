@@ -9,7 +9,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, m } from 'motion/react';
 
 import { AdmittedStamp } from '@/components/ticket/admitted-stamp';
 
@@ -57,7 +57,7 @@ export function TicketToastProvider({ children }: { children: ReactNode }) {
       >
         <AnimatePresence>
           {toast && (
-            <motion.div
+            <m.div
               key={toast.id}
               initial={{ y: 24, opacity: 0, rotate: -1.5 }}
               animate={{ y: 0, opacity: 1, rotate: 0 }}
@@ -69,7 +69,7 @@ export function TicketToastProvider({ children }: { children: ReactNode }) {
                 <AdmittedStamp animateIn className="text-xs py-0.5 px-2" />
               )}
               <span className="text-sm font-bold">{toast.message}</span>
-            </motion.div>
+            </m.div>
           )}
         </AnimatePresence>
       </output>

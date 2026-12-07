@@ -1,7 +1,7 @@
 'use client';
 
 import { ArrowSquareOutIcon } from '@phosphor-icons/react/ssr';
-import { motion } from 'motion/react';
+import { m } from 'motion/react';
 import Image from 'next/image';
 
 import { BottomSheet } from './bottom-sheet';
@@ -38,7 +38,7 @@ function ProviderTickets({
   return (
     <div className="flex flex-col gap-2">
       {providers.map((provider, index) => (
-        <motion.div
+        <m.div
           key={provider.provider_id}
           initial={{ opacity: 0, x: -12 }}
           animate={{ opacity: 1, x: 0 }}
@@ -79,7 +79,7 @@ function ProviderTickets({
             aria-hidden="true"
             className="absolute -bottom-2 right-[89px] h-3.5 w-3.5 rounded-full bg-paper"
           />
-        </motion.div>
+        </m.div>
       ))}
     </div>
   );
@@ -109,6 +109,24 @@ export function WatchProvidersSheet({
   tmdbId,
   contentType,
 }: WatchProvidersSheetProps) {
+  return (
+    <BottomSheet
+      open={open}
+      onOpenChange={onOpenChange}
+      title="どこで見る？"
+      serial={ticketSerial(tmdbId)}
+      perforated
+    >
+      <ProvidersBody tmdbId={tmdbId} contentType={contentType} />
+    </BottomSheet>
+  );
+}
+
+/** シートが開いているときだけマウントされ、配信情報を取得する */
+function ProvidersBody({
+  tmdbId,
+  contentType,
+}: Pick<WatchProvidersSheetProps, 'tmdbId' | 'contentType'>) {
   const {
     data: providers,
     isLoading,
@@ -120,70 +138,60 @@ export function WatchProvidersSheet({
     providers &&
     SECTION_KEYS.some((key) => providers[key] && providers[key].length > 0);
 
-  return (
-    <BottomSheet
-      open={open}
-      onOpenChange={onOpenChange}
-      title="どこで見る？"
-      serial={ticketSerial(tmdbId)}
-      perforated
-    >
-      {isLoading ? (
-        <SkeletonGrid />
-      ) : isError ? (
-        <div className="flex flex-col items-center gap-3 py-6">
-          <p className="text-sm text-text-secondary">
-            配信情報の取得に失敗しました
-          </p>
-          <button
-            type="button"
-            onClick={() => refetch()}
-            className="text-sm text-gold font-semibold hover:underline"
-          >
-            再試行
-          </button>
-        </div>
-      ) : !providers || !hasProviders ? (
-        <p className="text-sm text-text-secondary text-center py-6">
-          配信情報が見つかりません
-        </p>
-      ) : (
-        <div className="space-y-5">
-          {SECTION_KEYS.map((key, sectionIndex) => {
-            const list = providers[key];
-            if (!list || list.length === 0) return null;
-            return (
-              <div key={key}>
-                <p className="text-[13px] text-ink-muted mb-2">
-                  <span className="font-mono text-accent">
-                    {SECTION_LABELS[key].en}{' '}
-                  </span>
-                  {SECTION_LABELS[key].ja}
-                </p>
-                <ProviderTickets
-                  providers={list}
-                  link={providers.link}
-                  offset={sectionIndex * 3}
-                />
-              </div>
-            );
-          })}
+  return isLoading ? (
+    <SkeletonGrid />
+  ) : isError ? (
+    <div className="flex flex-col items-center gap-3 py-6">
+      <p className="text-sm text-text-secondary">
+        配信情報の取得に失敗しました
+      </p>
+      <button
+        type="button"
+        onClick={() => refetch()}
+        className="text-sm text-gold font-semibold hover:underline"
+      >
+        再試行
+      </button>
+    </div>
+  ) : !providers || !hasProviders ? (
+    <p className="text-sm text-text-secondary text-center py-6">
+      配信情報が見つかりません
+    </p>
+  ) : (
+    <div className="space-y-5">
+      {SECTION_KEYS.map((key, sectionIndex) => {
+        const list = providers[key];
+        if (!list || list.length === 0) return null;
+        return (
+          <div key={key}>
+            <p className="text-[13px] text-ink-muted mb-2">
+              <span className="font-mono text-accent">
+                {SECTION_LABELS[key].en}{' '}
+              </span>
+              {SECTION_LABELS[key].ja}
+            </p>
+            <ProviderTickets
+              providers={list}
+              link={providers.link}
+              offset={sectionIndex * 3}
+            />
+          </div>
+        );
+      })}
 
-          <a
-            href={providers.link}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center justify-center gap-2 w-full py-3 rounded-sm border border-border text-sm font-semibold text-text-primary hover:bg-surface-light transition-colors"
-          >
-            JustWatchで開く
-            <ArrowSquareOutIcon size={16} />
-          </a>
+      <a
+        href={providers.link}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="flex items-center justify-center gap-2 w-full py-3 rounded-sm border border-border text-sm font-semibold text-text-primary hover:bg-surface-light transition-colors"
+      >
+        JustWatchで開く
+        <ArrowSquareOutIcon size={16} />
+      </a>
 
-          <p className="text-[10px] text-text-disabled text-center">
-            配信情報はTMDb提供・JustWatch経由
-          </p>
-        </div>
-      )}
-    </BottomSheet>
+      <p className="text-[10px] text-text-disabled text-center">
+        配信情報はTMDb提供・JustWatch経由
+      </p>
+    </div>
   );
 }

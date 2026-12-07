@@ -2,7 +2,7 @@
 
 import { useId } from 'react';
 import { Tabs } from '@ark-ui/react/tabs';
-import { motion } from 'motion/react';
+import { m } from 'motion/react';
 
 import { cn } from '@/lib/cn';
 
@@ -40,7 +40,7 @@ export function TabBarSegment({
               )}
             >
               {active && (
-                <motion.span
+                <m.span
                   layoutId={`segment-${layoutId}`}
                   aria-hidden="true"
                   className="absolute inset-0 bg-paper"

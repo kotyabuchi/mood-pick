@@ -1,6 +1,6 @@
 'use client';
 
-import { motion } from 'motion/react';
+import { m } from 'motion/react';
 
 import { cn } from '@/lib/cn';
 
@@ -21,7 +21,7 @@ export function AdmittedStamp({
   label = 'ADMITTED',
 }: AdmittedStampProps) {
   return (
-    <motion.span
+    <m.span
       aria-hidden="true"
       data-tear={controlled ? 'stamp' : undefined}
       initial={
@@ -43,6 +43,6 @@ export function AdmittedStamp({
       )}
     >
       {label}
-    </motion.span>
+    </m.span>
   );
 }

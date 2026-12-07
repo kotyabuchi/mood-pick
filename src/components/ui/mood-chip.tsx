@@ -1,7 +1,7 @@
 'use client';
 
 import { CheckIcon } from '@phosphor-icons/react/ssr';
-import { motion } from 'motion/react';
+import { m } from 'motion/react';
 
 import { MoodColors } from '@/constants/theme';
 import { cn } from '@/lib/cn';
@@ -42,7 +42,7 @@ export function MoodChip({
 
   if (tone === 'paper') {
     return (
-      <motion.button
+      <m.button
         type="button"
         onClick={onPress}
         aria-pressed={selected}
@@ -55,12 +55,12 @@ export function MoodChip({
         className="h-10 px-3.5 border-2 rounded-[3px] font-serif font-extrabold text-[15px] transition-colors"
       >
         {mood.label}
-      </motion.button>
+      </m.button>
     );
   }
 
   return (
-    <motion.button
+    <m.button
       type="button"
       onClick={onPress}
       aria-pressed={selected}
@@ -83,7 +83,7 @@ export function MoodChip({
         />
       )}
       {mood.label}
-    </motion.button>
+    </m.button>
   );
 }
 

@@ -1,6 +1,6 @@
 'use client';
 
-import { motion } from 'motion/react';
+import { m } from 'motion/react';
 
 import { formatCount } from '@/lib/ticket';
 
@@ -23,7 +23,7 @@ export function HorizontalCarousel({
   children,
 }: HorizontalCarouselProps) {
   return (
-    <motion.section
+    <m.section
       initial={{ opacity: 0, y: 16 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '-40px' }}
@@ -56,6 +56,6 @@ export function HorizontalCarousel({
       <div className="w-full overflow-x-auto scrollbar-thin">
         <div className="flex gap-3 px-5 pb-1 lg:px-0">{children}</div>
       </div>
-    </motion.section>
+    </m.section>
   );
 }
