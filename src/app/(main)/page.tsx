@@ -24,7 +24,7 @@ const EASE = [0.3, 0.7, 0.2, 1] as const;
 /** 気分を選ぶ小さなチケット */
 function MoodTicketGrid() {
   return (
-    <div className="grid grid-cols-3 gap-2.5">
+    <div className="grid grid-cols-3 gap-2.5 lg:grid-cols-6 lg:gap-4">
       {Moods.map((mood, index) => (
         <m.div
           key={mood.id}
@@ -40,24 +40,24 @@ function MoodTicketGrid() {
         >
           <Link
             href={`/results?moods=${mood.id}`}
-            className="relative flex h-[78px] flex-col justify-between rounded-sm bg-paper px-3.5 py-2.5"
+            className="relative flex h-[78px] flex-col justify-between rounded-sm bg-paper px-3.5 py-2.5 lg:h-[112px] lg:px-4 lg:py-3.5"
           >
             <span className="font-mono text-[11px] tracking-[0.1em] text-ink-muted">
               No.{formatCount(index + 1)}
             </span>
             <span
-              className="font-serif font-extrabold text-[19px]"
+              className="font-serif font-extrabold text-[19px] lg:text-2xl"
               style={{ color: MoodColors[mood.id] }}
             >
               {mood.shortLabel}
             </span>
             <span
               aria-hidden="true"
-              className="ticket-notch -left-[7px] top-8 h-3.5 w-3.5"
+              className="ticket-notch -left-[7px] top-8 h-3.5 w-3.5 lg:top-[49px]"
             />
             <span
               aria-hidden="true"
-              className="ticket-notch -right-[7px] top-8 h-3.5 w-3.5"
+              className="ticket-notch -right-[7px] top-8 h-3.5 w-3.5 lg:top-[49px]"
             />
           </Link>
         </m.div>
@@ -70,7 +70,7 @@ function MoodTicketGrid() {
       >
         <Link
           href="/search"
-          className="flex h-[78px] flex-col justify-between rounded-sm border border-dashed border-[#6A6052] px-3.5 py-2.5 text-gold hover:border-gold transition-colors"
+          className="flex h-[78px] flex-col justify-between rounded-sm border border-dashed lg:h-[112px] lg:px-4 lg:py-3.5 border-[#6A6052] px-3.5 py-2.5 text-gold hover:border-gold transition-colors"
         >
           <SlidersHorizontalIcon size={16} aria-hidden="true" />
           <span className="text-[13px] text-text-primary">時間・集中度</span>
@@ -101,7 +101,7 @@ export default function HomePage() {
   const isEmpty = watchingItems.length === 0 && wantItems.length === 0;
 
   return (
-    <div className="max-w-4xl mx-auto">
+    <div className="max-w-4xl mx-auto lg:max-w-6xl">
       {/* ヘッダー */}
       <header className="flex items-center justify-between px-5 pt-5 pb-2 lg:px-0 lg:pt-6">
         <div className="lg:hidden">
@@ -112,9 +112,14 @@ export default function HomePage() {
             CINEMA LIST
           </p>
         </div>
-        <h1 className="font-serif font-extrabold text-2xl text-text-primary hidden lg:block">
-          ホーム
-        </h1>
+        <div className="hidden lg:block">
+          <p className="mb-1 font-mono text-[11px] tracking-[0.2em] text-gold">
+            NOW SHOWING
+          </p>
+          <h1 className="font-serif font-extrabold text-[28px] text-text-primary">
+            ホーム
+          </h1>
+        </div>
         <HeaderActions />
       </header>
 
@@ -140,7 +145,7 @@ export default function HomePage() {
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.5, ease: EASE }}
-                  className="font-serif font-extrabold text-[30px] text-text-primary"
+                  className="font-serif font-extrabold text-[30px] text-text-primary lg:text-[36px]"
                 >
                   今日の気分は？
                 </m.h2>
@@ -187,6 +192,21 @@ export default function HomePage() {
                 );
               })}
             </HorizontalCarousel>
+          )}
+
+          {/* PC は画面に余裕があるので見たいリストもポスターで並べる */}
+          {wantItems.length > 0 && (
+            <div className="hidden lg:block">
+              <HorizontalCarousel title="見たいリスト" count={wantItems.length}>
+                {wantItems.slice(0, 12).map((item) => (
+                  <ContentCard
+                    key={item.watchlistId}
+                    item={item}
+                    variant="poster"
+                  />
+                ))}
+              </HorizontalCarousel>
+            </div>
           )}
         </div>
       )}

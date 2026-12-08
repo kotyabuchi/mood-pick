@@ -126,27 +126,30 @@ function ResultsContent() {
           description="別の条件で作品を追加してみてください"
         />
       ) : (
-        <>
-          <m.h1
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45 }}
-            className="font-serif font-extrabold text-[26px] text-text-primary"
-          >
-            今夜はこれにしよう
-          </m.h1>
+        // PC では「今夜の一本」を左に固定し、ほかの候補を右に並べる
+        <div className="flex flex-col gap-5 lg:grid lg:grid-cols-[minmax(0,440px)_minmax(0,1fr)] lg:items-start lg:gap-12 lg:pt-2">
+          <div className="flex flex-col gap-5 lg:sticky lg:top-8">
+            <m.h1
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45 }}
+              className="font-serif font-extrabold text-[26px] text-text-primary"
+            >
+              今夜はこれにしよう
+            </m.h1>
 
-          <AdmitTicket
-            key={topPick.watchlistId}
-            item={topPick}
-            onAdmit={({ reset }) => {
-              resetTicketRef.current = reset;
-              setProvidersOpen(true);
-            }}
-          />
+            <AdmitTicket
+              key={topPick.watchlistId}
+              item={topPick}
+              onAdmit={({ reset }) => {
+                resetTicketRef.current = reset;
+                setProvidersOpen(true);
+              }}
+            />
+          </div>
 
           {others.length > 0 && (
-            <section className="flex flex-col gap-2.5">
+            <section className="flex flex-col gap-2.5 lg:pt-3">
               <p className="text-[13px] text-text-secondary">
                 <span className="font-mono text-gold">ALSO </span>
                 ほかの候補
@@ -177,7 +180,7 @@ function ResultsContent() {
             tmdbId={topPick.tmdbId}
             contentType={topPick.type === 'movie' ? 'movie' : 'tv'}
           />
-        </>
+        </div>
       )}
     </div>
   );
@@ -185,7 +188,7 @@ function ResultsContent() {
 
 export default function ResultsPage() {
   return (
-    <div className="max-w-4xl mx-auto">
+    <div className="max-w-4xl mx-auto lg:max-w-6xl">
       <Suspense fallback={<ResultsContentSkeleton />}>
         <ResultsContent />
       </Suspense>

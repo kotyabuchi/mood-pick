@@ -172,6 +172,29 @@ body {
   }
 }
 
+/* PC では下から出るシートをやめ、画面中央に置いたチケットにする */
+@media (min-width: 64rem) {
+  [data-scope="drawer"][data-part="positioner"] {
+    inset: 0;
+    align-items: center;
+    padding: 2rem;
+  }
+
+  [data-scope="drawer"][data-part="content"] {
+    border-radius: 12px;
+    max-height: 85dvh;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  }
+
+  [data-scope="drawer"][data-part="content"][data-state="open"] {
+    animation: dialog-pop-in 320ms var(--ease-ticket);
+  }
+
+  [data-scope="drawer"][data-part="content"][data-state="closed"] {
+    animation: drawer-fade-out 180ms ease-in forwards;
+  }
+}
+
 /* ===== Dialog (Ark UI) ===== */
 
 [data-scope="dialog"][data-part="backdrop"][data-state="open"] {

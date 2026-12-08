@@ -53,7 +53,7 @@ export function TicketToastProvider({ children }: { children: ReactNode }) {
       {children}
       <output
         aria-live="polite"
-        className="pointer-events-none fixed inset-x-4 bottom-[calc(env(safe-area-inset-bottom)+104px)] z-[70] flex justify-center lg:bottom-8"
+        className="pointer-events-none fixed inset-x-4 bottom-[calc(env(safe-area-inset-bottom)+104px)] z-[70] flex justify-center lg:bottom-8 lg:left-64"
       >
         <AnimatePresence>
           {toast && (

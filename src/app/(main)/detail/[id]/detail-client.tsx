@@ -130,7 +130,7 @@ export function DetailClient({ tmdbId, contentType }: DetailClientProps) {
     <div className="relative min-h-screen">
       <div className="pb-10">
         {/* 背景 (ポスターをぼかして劇場の幕のように) */}
-        <div className="relative h-[210px] overflow-hidden lg:rounded-b-md">
+        <div className="relative h-[210px] overflow-hidden lg:h-[300px] lg:rounded-b-md">
           <m.div
             initial={{ scale: 1.15, opacity: 0 }}
             animate={{ scale: 1.05, opacity: 1 }}
@@ -167,134 +167,152 @@ export function DetailClient({ tmdbId, contentType }: DetailClientProps) {
           </div>
         </div>
 
-        {/* コンテンツ情報 */}
-        <div className="relative z-10 -mt-16 flex flex-col gap-5 px-5 max-w-4xl mx-auto lg:px-0">
-          <div className="flex items-end gap-4">
-            <m.div
-              initial={{ y: 24, rotate: -3, opacity: 0 }}
-              animate={{ y: 0, rotate: 0, opacity: 1 }}
-              transition={{ type: 'spring', stiffness: 220, damping: 20 }}
-              className="relative h-[156px] w-[104px] shrink-0 overflow-hidden rounded-[2px] border-[3px] border-paper bg-surface-light shadow-[0_12px_28px_rgba(0,0,0,0.5)]"
-            >
-              <Image
-                src={item.posterUrl}
-                alt={item.title}
-                fill
-                className="object-cover"
-                sizes="104px"
-              />
-            </m.div>
-            <m.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.12, duration: 0.45 }}
-              className="flex min-w-0 flex-col gap-1.5 pb-0.5"
-            >
-              <h1 className="font-serif font-extrabold text-2xl leading-snug text-text-primary">
-                {item.title}
-              </h1>
-              {meta && (
-                <p className="font-mono text-xs text-text-secondary">{meta}</p>
-              )}
-              {moodIds.length > 0 && (
-                <div className="flex flex-wrap gap-1.5">
-                  {moodIds.map((moodId) => (
-                    <MoodStamp
-                      key={moodId}
-                      moodId={moodId}
-                      variant="filled"
+        {/* コンテンツ情報 (PC では左に大きなポスター、右に情報) */}
+        <div className="relative z-10 -mt-16 px-5 max-w-4xl mx-auto lg:-mt-44 lg:grid lg:max-w-6xl lg:grid-cols-[200px_minmax(0,1fr)] lg:items-start lg:gap-8 lg:px-8 xl:grid-cols-[240px_minmax(0,1fr)] xl:gap-12">
+          <m.div
+            initial={{ y: 32, rotate: -3, opacity: 0 }}
+            animate={{ y: 0, rotate: 0, opacity: 1 }}
+            transition={{ type: 'spring', stiffness: 220, damping: 20 }}
+            className="relative hidden aspect-[2/3] w-full overflow-hidden rounded-[2px] border-4 border-paper bg-surface-light shadow-[0_18px_40px_rgba(0,0,0,0.55)] lg:sticky lg:top-8 lg:block"
+          >
+            <Image
+              src={item.posterUrl}
+              alt={item.title}
+              fill
+              className="object-cover"
+              sizes="240px"
+            />
+          </m.div>
+          <div className="flex flex-col gap-5 lg:gap-6 lg:pt-28">
+            <div className="flex items-end gap-4">
+              <m.div
+                initial={{ y: 24, rotate: -3, opacity: 0 }}
+                animate={{ y: 0, rotate: 0, opacity: 1 }}
+                transition={{ type: 'spring', stiffness: 220, damping: 20 }}
+                className="relative h-[156px] w-[104px] shrink-0 lg:hidden overflow-hidden rounded-[2px] border-[3px] border-paper bg-surface-light shadow-[0_12px_28px_rgba(0,0,0,0.5)]"
+              >
+                <Image
+                  src={item.posterUrl}
+                  alt={item.title}
+                  fill
+                  className="object-cover"
+                  sizes="104px"
+                />
+              </m.div>
+              <m.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.12, duration: 0.45 }}
+                className="flex min-w-0 flex-col gap-1.5 pb-0.5"
+              >
+                <h1 className="font-serif font-extrabold text-2xl leading-snug text-text-primary lg:text-[34px]">
+                  {item.title}
+                </h1>
+                {meta && (
+                  <p className="font-mono text-xs text-text-secondary">
+                    {meta}
+                  </p>
+                )}
+                {moodIds.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5">
+                    {moodIds.map((moodId) => (
+                      <MoodStamp
+                        key={moodId}
+                        moodId={moodId}
+                        variant="filled"
+                        size="md"
+                      />
+                    ))}
+                  </div>
+                )}
+              </m.div>
+            </div>
+
+            {/* 主要アクション */}
+            <div className="flex flex-col gap-3 lg:max-w-2xl xl:grid xl:grid-cols-[minmax(0,1fr)_200px]">
+              <TearTicketButton
+                onTear={({ reset }) => {
+                  resetTearRef.current = reset;
+                  setWatchProvidersOpen(true);
+                }}
+              >
+                <PlayIcon size={14} weight="fill" aria-hidden="true" />
+                今すぐ見る
+              </TearTicketButton>
+              <button
+                type="button"
+                onClick={handleStatusAction}
+                className="h-12 rounded-sm border border-gold text-[15px] text-gold-light hover:bg-gold-subtle transition-colors lg:h-14"
+              >
+                {statusLabel}
+              </button>
+            </div>
+
+            {/* 配信サービス */}
+            {item.streaming.length > 0 && (
+              <div className="flex flex-col gap-2.5">
+                <p className="text-[13px] text-text-secondary">
+                  <span className="font-mono text-gold">NOW SHOWING </span>
+                  配信中
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {item.streaming.map((s) => (
+                    <StreamingBadge
+                      key={s.service}
+                      service={s.service}
+                      expiresAt={s.expiresAt}
                       size="md"
                     />
                   ))}
                 </div>
-              )}
-            </m.div>
-          </div>
-
-          {/* 主要アクション */}
-          <div className="flex flex-col gap-3">
-            <TearTicketButton
-              onTear={({ reset }) => {
-                resetTearRef.current = reset;
-                setWatchProvidersOpen(true);
-              }}
-            >
-              <PlayIcon size={14} weight="fill" aria-hidden="true" />
-              今すぐ見る
-            </TearTicketButton>
-            <button
-              type="button"
-              onClick={handleStatusAction}
-              className="h-12 rounded-sm border border-gold text-[15px] text-gold-light hover:bg-gold-subtle transition-colors"
-            >
-              {statusLabel}
-            </button>
-          </div>
-
-          {/* 配信サービス */}
-          {item.streaming.length > 0 && (
-            <div className="flex flex-col gap-2.5">
-              <p className="text-[13px] text-text-secondary">
-                <span className="font-mono text-gold">NOW SHOWING </span>
-                配信中
-              </p>
-              <div className="flex flex-wrap gap-2">
-                {item.streaming.map((s) => (
-                  <StreamingBadge
-                    key={s.service}
-                    service={s.service}
-                    expiresAt={s.expiresAt}
-                    size="md"
-                  />
-                ))}
               </div>
-            </div>
-          )}
-
-          {/* あらすじ */}
-          <section className="flex flex-col gap-2">
-            <h2 className="text-[13px] text-text-secondary">
-              <span className="font-mono text-gold">STORY </span>
-              あらすじ
-            </h2>
-            <p
-              className={cn(
-                'text-sm leading-[1.75] text-[#D8CFBD]',
-                !synopsisExpanded && 'line-clamp-3',
-              )}
-            >
-              {item.synopsis}
-            </p>
-            {!synopsisExpanded && (
-              <button
-                type="button"
-                onClick={() => setSynopsisExpanded(true)}
-                className="self-start text-xs text-gold hover:text-gold-light"
-              >
-                もっと見る
-              </button>
             )}
-          </section>
 
-          {/* メモ */}
-          <section className="flex flex-col gap-2">
-            <label
-              htmlFor="detail-memo"
-              className="text-[13px] text-text-secondary"
-            >
-              <span className="font-mono text-gold">MEMO </span>
-              メモ
-            </label>
-            <textarea
-              id="detail-memo"
-              ref={memoRef}
-              className="w-full resize-none rounded-sm border border-dashed border-[#6A6052] bg-transparent px-3.5 py-3 text-sm text-text-primary placeholder:text-text-disabled outline-none focus:border-gold"
-              placeholder="この作品についてのメモを残す..."
-              rows={3}
-              defaultValue={watchlistItem?.memo ?? ''}
-              onBlur={handleMemoBlur}
-            />
-          </section>
+            {/* あらすじ */}
+            <section className="flex flex-col gap-2">
+              <h2 className="text-[13px] text-text-secondary">
+                <span className="font-mono text-gold">STORY </span>
+                あらすじ
+              </h2>
+              <p
+                className={cn(
+                  'text-sm leading-[1.75] text-[#D8CFBD]',
+                  !synopsisExpanded && 'line-clamp-3 lg:line-clamp-none',
+                )}
+              >
+                {item.synopsis}
+              </p>
+              {!synopsisExpanded && (
+                <button
+                  type="button"
+                  onClick={() => setSynopsisExpanded(true)}
+                  className="self-start text-xs text-gold hover:text-gold-light lg:hidden"
+                >
+                  もっと見る
+                </button>
+              )}
+            </section>
+
+            {/* メモ */}
+            <section className="flex flex-col gap-2">
+              <label
+                htmlFor="detail-memo"
+                className="text-[13px] text-text-secondary"
+              >
+                <span className="font-mono text-gold">MEMO </span>
+                メモ
+              </label>
+              <textarea
+                id="detail-memo"
+                ref={memoRef}
+                className="w-full resize-none rounded-sm border border-dashed border-[#6A6052] bg-transparent px-3.5 py-3 text-sm text-text-primary placeholder:text-text-disabled outline-none focus:border-gold"
+                placeholder="この作品についてのメモを残す..."
+                rows={3}
+                defaultValue={watchlistItem?.memo ?? ''}
+                onBlur={handleMemoBlur}
+              />
+            </section>
+          </div>
         </div>
       </div>
 

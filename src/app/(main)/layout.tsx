@@ -12,7 +12,7 @@ export default function MainLayout({
     <div className="flex min-h-screen">
       <ProfileSetupGuard
         navigation={<AppNavigation />}
-        mainClassName="flex-1 min-w-0 pb-32 lg:pb-0"
+        mainClassName="flex-1 min-w-0 pb-32 lg:px-10 lg:pb-12 xl:px-14"
       >
         {children}
       </ProfileSetupGuard>
