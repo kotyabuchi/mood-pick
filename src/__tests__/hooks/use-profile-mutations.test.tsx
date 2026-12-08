@@ -29,7 +29,7 @@ const mockProfileApi = {
   checkHandleAvailable: vi.fn().mockResolvedValue(true),
   uploadAvatar: vi
     .fn()
-    .mockResolvedValue('https://example.supabase.co/avatars/user-1/avatar.jpg'),
+    .mockResolvedValue('/api/avatar/user-1/1.jpg'),
 };
 
 vi.mock('@/lib/profile', () => ({
@@ -99,7 +99,7 @@ describe('useUploadAvatar', () => {
 
     expect(mockProfileApi.uploadAvatar).toHaveBeenCalledWith('user-1', file);
     expect(result.current.data).toBe(
-      'https://example.supabase.co/avatars/user-1/avatar.jpg',
+      '/api/avatar/user-1/1.jpg',
     );
   });
 });

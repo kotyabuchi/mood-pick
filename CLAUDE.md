@@ -54,7 +54,7 @@ src/
 │   ├── tmdb/               # client.ts, server.ts, mappers.ts
 │   └── watchlist/          # api.ts (DI対応), mappers.ts, query-keys.ts
 ├── test/                   # テストヘルパー
-└── types/                  # index.ts, database.ts, tmdb.ts
+└── types/                  # index.ts, database.ts (Drizzle から導出), tmdb.ts
 ```
 
 ## Key Patterns
@@ -65,7 +65,7 @@ src/
 | データ取得 | Client: React Query + `/api/rpc` | `architecture.md` |
 | TMDbプロキシ | `/api/tmdb/*` 経由でAPIキー隠蔽 | `architecture.md` |
 | Auth | Better Auth。Middleware は Cookie の有無でリダイレクトのみ | `architecture.md` |
-| 型の導出 | Supabase生成型 / `z.infer` を Single Source of Truth | `typescript-rules.md` |
+| 型の導出 | Drizzle スキーマ / `z.infer` を Single Source of Truth | `typescript-rules.md` |
 | 楽観的更新 | `useTransition` + `useOptimistic` | `react-form-patterns.md` |
 | パスエイリアス | `@/*` → `src/*` | - |
 
