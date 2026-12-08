@@ -35,11 +35,14 @@ function authFor(allowed: string) {
 describe('createAuth のユーザー作成フック', () => {
   it('許可されたメールならユーザーと profiles 行が作られる', async () => {
     const ctx = await authFor('me@example.com').$context;
-    const created = await ctx.internalAdapter.createUser({
-      email: 'me@example.com',
-      name: 'Me',
-      emailVerified: true,
-    });
+    const created = await ctx.internalAdapter.createUser(
+      {
+        email: 'me@example.com',
+        name: 'Me',
+        emailVerified: true,
+      },
+      { method: 'oauth' },
+    );
 
     const [profile] = await db
       .select()
@@ -50,13 +53,15 @@ describe('createAuth のユーザー作成フック', () => {
 
   it('許可されていないメールは作成できない', async () => {
     const ctx = await authFor('me@example.com').$context;
-    await expect(
-      ctx.internalAdapter.createUser({
+    const created = await ctx.internalAdapter.createUser(
+      {
         email: 'stranger@example.com',
         name: 'Stranger',
         emailVerified: true,
-      }),
-    ).rejects.toThrow();
+      },
+      { method: 'oauth' },
+    );
+    expect(created).toBeNull();
     expect(await db.select().from(user)).toHaveLength(0);
   });
 });
