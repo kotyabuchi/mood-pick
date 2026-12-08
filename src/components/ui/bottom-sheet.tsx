@@ -24,6 +24,7 @@ interface BottomSheetProps {
 /**
  * 紙のチケットのようなボトムシート。
  * Ark UI の Drawer を使い、ハンドル (Grabber) でもシート全体でもスワイプで閉じられる。
+ * PC (lg 以上) では globals.css で画面中央のダイアログ風に表示する。
  */
 export function BottomSheet({
   open,
@@ -48,13 +49,13 @@ export function BottomSheet({
           <Drawer.Content
             className={cn(
               'theme-paper relative w-full max-w-lg bg-paper rounded-t-2xl',
-              'px-5 pb-[calc(env(safe-area-inset-bottom)+28px)]',
+              'px-5 pb-[calc(env(safe-area-inset-bottom)+28px)] lg:px-7 lg:pt-7 lg:pb-7',
               'max-h-[88dvh] overflow-y-auto overscroll-contain',
               'shadow-[0_-18px_40px_rgba(0,0,0,0.45)]',
               className,
             )}
           >
-            <Drawer.Grabber className="flex h-7 w-20 mx-auto items-center justify-center cursor-grab active:cursor-grabbing touch-none">
+            <Drawer.Grabber className="lg:hidden flex h-7 w-20 mx-auto items-center justify-center cursor-grab active:cursor-grabbing touch-none">
               <Drawer.GrabberIndicator className="block h-[5px] w-10 rounded-full bg-perforation" />
             </Drawer.Grabber>
 

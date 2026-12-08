@@ -13,7 +13,7 @@ interface HorizontalCarouselProps {
   children: React.ReactNode;
 }
 
-/** 明朝の見出しと横に流れる一列 */
+/** 明朝の見出しと横に流れる一列 (PC では折り返すグリッド) */
 export function HorizontalCarousel({
   title,
   icon,
@@ -53,8 +53,11 @@ export function HorizontalCarousel({
           </button>
         )}
       </div>
-      <div className="w-full overflow-x-auto scrollbar-thin">
-        <div className="flex gap-3 px-5 pb-1 lg:px-0">{children}</div>
+      {/* PC ではマウスで横スクロールしにくいので折り返して並べる */}
+      <div className="w-full overflow-x-auto scrollbar-thin lg:overflow-visible">
+        <div className="flex gap-3 px-5 pb-1 lg:grid lg:grid-cols-[repeat(auto-fill,minmax(150px,1fr))] lg:gap-x-5 lg:gap-y-6 lg:px-0 lg:[&>*]:w-auto">
+          {children}
+        </div>
       </div>
     </m.section>
   );

@@ -82,9 +82,9 @@ function SearchContent() {
   ]);
 
   return (
-    <div className="max-w-4xl mx-auto relative min-h-screen">
+    <div className="max-w-4xl mx-auto relative min-h-screen lg:max-w-6xl">
       {/* 検索入力 */}
-      <div className="px-5 pt-5 pb-2 lg:px-0 lg:pt-6">
+      <div className="px-5 pt-5 pb-2 lg:px-0 lg:pt-6 lg:max-w-2xl">
         <div className="flex items-center h-12 rounded-sm border border-border bg-surface px-3 focus-within:border-gold transition-colors">
           <MagnifyingGlassIcon
             size={20}
@@ -112,16 +112,19 @@ function SearchContent() {
       </div>
 
       {isTextMode ? (
-        <div className="px-4 space-y-1 pb-8 lg:px-0">
+        <div className="px-4 space-y-1 pb-8 lg:grid lg:grid-cols-2 lg:gap-x-8 lg:space-y-0 lg:px-0 lg:pt-4">
           {(FORCE_SKELETON || isLoading) && ( // TEMP: skeleton debug
-            <div className="space-y-1 animate-pulse" data-testid="skeleton">
+            <div
+              className="space-y-1 animate-pulse lg:col-span-2"
+              data-testid="skeleton"
+            >
               <ContentCardSkeleton />
               <ContentCardSkeleton />
               <ContentCardSkeleton />
             </div>
           )}
           {error && (
-            <p className="text-center text-sm text-error py-12">
+            <p className="text-center text-sm text-error py-12 lg:col-span-2">
               検索中にエラーが発生しました
             </p>
           )}
@@ -129,11 +132,13 @@ function SearchContent() {
             !error &&
             results.length === 0 &&
             debouncedQuery.length >= 2 && (
-              <EmptyState
-                icon={MagnifyingGlassIcon}
-                title={`「${debouncedQuery}」に一致する作品が見つかりません`}
-                description="別のキーワードで検索してみてください"
-              />
+              <div className="lg:col-span-2">
+                <EmptyState
+                  icon={MagnifyingGlassIcon}
+                  title={`「${debouncedQuery}」に一致する作品が見つかりません`}
+                  description="別のキーワードで検索してみてください"
+                />
+              </div>
             )}
           {results.map((item) => (
             <ContentCard
@@ -146,8 +151,8 @@ function SearchContent() {
           ))}
         </div>
       ) : (
-        <div className="flex flex-col gap-6 px-5 pt-4 pb-6 lg:px-0">
-          <div>
+        <div className="flex flex-col gap-6 px-5 pt-4 pb-6 lg:grid lg:grid-cols-3 lg:gap-x-10 lg:gap-y-8 lg:px-0 lg:pt-8">
+          <div className="lg:col-span-3">
             <p className="mb-1 font-mono text-[11px] tracking-[0.2em] text-gold">
               TONIGHT&apos;S PROGRAM
             </p>
@@ -219,14 +224,14 @@ function SearchContent() {
 
       {/* 検索ボタン（気分モード時のみ） */}
       {!isTextMode && (
-        <div className="px-5 pb-4 lg:px-0">
+        <div className="px-5 pb-4 lg:flex lg:justify-end lg:border-t lg:border-dashed lg:border-border lg:px-0 lg:pt-6">
           <m.button
             type="button"
             onClick={handleSearch}
             disabled={!hasAnyFilter}
             whileTap={hasAnyFilter ? { scale: 0.98 } : undefined}
             className={cn(
-              'w-full h-14 rounded-sm text-base font-bold tracking-wider transition-colors',
+              'w-full h-14 rounded-sm text-base font-bold tracking-wider transition-colors lg:w-[360px]',
               hasAnyFilter
                 ? 'bg-accent text-on-accent hover:bg-accent-hover'
                 : 'bg-surface-light text-text-disabled cursor-not-allowed',
