@@ -14,6 +14,7 @@ export type StreamingService =
 export type WatchlistSortOption = 'created_at' | 'title' | 'watched_at';
 export type FeedActionType = 'watched' | 'watching' | 'want' | 'recommend';
 export type NotificationType = 'expiring' | 'follow' | 'recommendation';
+export type StaffRole = '主演' | '監督' | '制作' | '脚本' | '原作' | '音楽';
 
 // === Domain Types ===
 // TMDb + アプリ固有の構造。DB型 (database.ts) とは Mapper 経由で変換する。
@@ -40,6 +41,27 @@ export interface Content {
 export interface ContentDetail extends Content {
   genre: string;
   runtime: number;
+  /** TMDb のクレジット。ウォッチリスト (DB) 由来のときは無い */
+  credits?: ContentCredits;
+}
+
+/** 出演者 1 人分 */
+export interface CastCredit {
+  id: number;
+  name: string;
+  character: string;
+  photoUrl: string | null;
+}
+
+/** 主演・監督などの役割ごとのスタッフ */
+export interface StaffCredit {
+  role: StaffRole;
+  names: string[];
+}
+
+export interface ContentCredits {
+  cast: CastCredit[];
+  staff: StaffCredit[];
 }
 
 export interface WatchlistItem extends ContentDetail {

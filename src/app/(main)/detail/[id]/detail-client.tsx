@@ -14,6 +14,7 @@ import { useRouter } from 'next/navigation';
 
 import { TearTicketButton } from '@/components/ticket/tear-ticket-button';
 import { AddToWatchlistDialog } from '@/components/ui/add-to-watchlist-dialog';
+import { ContentCredits } from '@/components/ui/content-credits';
 import { EmptyState } from '@/components/ui/empty-state';
 import { MoodStamp } from '@/components/ui/mood-stamp';
 import { DetailSkeleton, FORCE_SKELETON } from '@/components/ui/skeletons';
@@ -292,6 +293,9 @@ export function DetailClient({ tmdbId, contentType }: DetailClientProps) {
                 </button>
               )}
             </section>
+
+            {/* 主演・スタッフ / 出演 (TMDb のクレジット) */}
+            {content?.credits && <ContentCredits credits={content.credits} />}
 
             {/* メモ */}
             <section className="flex flex-col gap-2">

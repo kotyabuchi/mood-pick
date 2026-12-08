@@ -1,6 +1,10 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 
+import { slimCredits } from '@/lib/tmdb/credits';
+
+import type { TmdbTvDetail } from '@/types/tmdb';
+
 const TMDB_BASE_URL = 'https://api.themoviedb.org/3';
 
 const paramsSchema = z.object({
@@ -28,6 +32,7 @@ export async function GET(
   const url = new URL(`${TMDB_BASE_URL}/tv/${parsed.data.id}`);
   url.searchParams.set('api_key', apiKey);
   url.searchParams.set('language', 'ja-JP');
+  url.searchParams.set('append_to_response', 'credits');
 
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 10000);
@@ -45,8 +50,12 @@ export async function GET(
       );
     }
 
-    const data = await response.json();
-    return NextResponse.json(data, {
+    const data: TmdbTvDetail = await response.json();
+    // crew は数百件になるので、画面で使う分だけに絞って返す
+    const body = data.credits
+      ? { ...data, credits: slimCredits(data.credits) }
+      : data;
+    return NextResponse.json(body, {
       headers: {
         'Cache-Control': 'public, s-maxage=600, stale-while-revalidate=1200',
       },

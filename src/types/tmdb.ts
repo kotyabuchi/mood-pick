@@ -57,6 +57,8 @@ export interface TmdbMovieDetail {
   runtime: number | null;
   genres: { id: number; name: string }[];
   vote_average: number;
+  /** append_to_response=credits で付与 (Route Handler で必要な分だけに絞る) */
+  credits?: TmdbCredits;
 }
 
 /** TV詳細 */
@@ -72,6 +74,37 @@ export interface TmdbTvDetail {
   vote_average: number;
   number_of_seasons: number;
   number_of_episodes: number;
+  created_by?: TmdbCreator[];
+  /** append_to_response=credits で付与 (Route Handler で必要な分だけに絞る) */
+  credits?: TmdbCredits;
+}
+
+/** TV のクリエイター */
+export interface TmdbCreator {
+  id: number;
+  name: string;
+}
+
+/** クレジットの出演者 */
+export interface TmdbCastMember {
+  id: number;
+  name: string;
+  character: string;
+  profile_path: string | null;
+  order: number;
+}
+
+/** クレジットのスタッフ */
+export interface TmdbCrewMember {
+  id: number;
+  name: string;
+  job: string;
+}
+
+/** credits レスポンス */
+export interface TmdbCredits {
+  cast: TmdbCastMember[];
+  crew: TmdbCrewMember[];
 }
 
 /** Watch Provider 個別プロバイダ */

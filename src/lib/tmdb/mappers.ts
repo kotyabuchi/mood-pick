@@ -1,3 +1,5 @@
+import { mapCredits } from './credits';
+
 import type {
   AttentionLevelId,
   Content,
@@ -147,6 +149,7 @@ export function mapMovieDetailToContent(movie: TmdbMovieDetail): ContentDetail {
     moodTags: genreIdsToMoodTags(genreIds),
     attentionLevel: inferAttentionLevel(runtime, 'movie'),
     streaming: [],
+    credits: mapCredits(movie.credits),
   };
 }
 
@@ -171,5 +174,6 @@ export function mapTvDetailToContent(tv: TmdbTvDetail): ContentDetail {
     moodTags: genreIdsToMoodTags(genreIds),
     attentionLevel: inferAttentionLevel(runtime, isAnime ? 'anime' : 'tv'),
     streaming: [],
+    credits: mapCredits(tv.credits, tv.created_by),
   };
 }
