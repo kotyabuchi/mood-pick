@@ -19,7 +19,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "dev:tunnel": "node scripts/dev-tunnel.mjs"
+    "dev:tunnel": "node scripts/dev-tunnel.mjs",
+    "migrate:from-supabase": "node scripts/migrate/from-supabase.mjs"
   },
   "dependencies": {
     "@ark-ui/react": "^5.40.1",
