@@ -33,8 +33,9 @@
   - [x] デプロイを GitHub Actions から Cloudflare Workers Builds に移行
 - [ ] Phase 4: 本人データの移行と Supabase / Vercel の停止
   - [x] 移行スクリプト (`pnpm migrate:from-supabase`)。見たいリスト・自分のフィード・アバターを移す。フォロー・通知・おすすめは相手が D1 にいないので移さない
-  - [ ] 本番で実行
-  - [ ] Supabase / Vercel の停止
+  - [x] 本番で実行 (2026-12-08)
+  - [x] コード側の Supabase 残骸の削除 (`supabase/`, 生成型)
+  - [ ] Supabase / Vercel の停止 (数日様子を見てからユーザーが実施。停止後に移行スクリプトも削除)
 
 ## 既存DBテーブル
 

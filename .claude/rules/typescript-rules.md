@@ -53,18 +53,18 @@ const name = user?.name ?? 'Unknown'
 
 | 優先度 | 型の取得元 | 例 |
 |--------|-----------|-----|
-| 1 | ライブラリ公式の型 | `z.infer`, Supabase生成型, `FieldErrors` |
+| 1 | ライブラリ公式の型 | `z.infer`, Drizzle の `$inferSelect` / `$inferInsert`, `FieldErrors` |
 | 2 | 上記から推論された型 | `typeof schema` からの派生 |
 | 3 | 最小限の独自型 | やむを得ない場合のみ |
 
-## Supabase 生成型からの型導出
+## Drizzle スキーマからの型導出
 
-DB行データの型は `src/types/database.ts`（`supabase gen types typescript --linked` で生成）から導出すること。
+DB行データの型は `src/db/schema.ts`（Drizzle）から導出すること。よく使う Row 型は `src/types/database.ts` に置いている。
 
 ```typescript
-// ✅ OK - Supabase生成型から導出
-import type { Database } from '@/types/database'
-type ProfileRow = Database['public']['Tables']['profiles']['Row']
+// ✅ OK - Drizzle スキーマから導出
+import type { profiles } from '@/db/schema'
+type ProfileRow = typeof profiles.$inferSelect
 
 // ❌ NG - テーブル定義と同等の独自型を作成
 type Profile = {
@@ -75,7 +75,7 @@ type Profile = {
 }
 ```
 
-**注意**: Supabase REST APIはタイムスタンプを`string`（ISO形式）で返す。`Date`型ではない。
+**注意**: タイムスタンプは ISO 8601 文字列 (`text` カラム) で保存している。`Date`型ではない (Better Auth のテーブルを除く)。
 
 ### ドメイン型とDB型の分離
 
@@ -83,7 +83,7 @@ type Profile = {
 
 | レイヤー | ファイル | 役割 |
 |----------|---------|------|
-| DB型 | `src/types/database.ts` | Supabase自動生成。Row/Insert/Update |
+| DB型 | `src/db/schema.ts` / `src/types/database.ts` | Drizzle スキーマから導出した Row 型 |
 | 外部API型 | `src/types/tmdb.ts` | TMDb APIレスポンス定義 |
 | ドメイン型 | `src/types/index.ts` | UI層で使うアプリ固有の型 |
 
@@ -115,7 +115,7 @@ export type UserFormValues = {
 
 ## まとめ
 
-1. **DBテーブル** → `Database['public']['Tables'][T]['Row']` / `['Insert']`（Supabase生成型）
+1. **DBテーブル** → `typeof table.$inferSelect` / `$inferInsert`（Drizzle スキーマ）
 2. **Zod スキーマ** → `z.infer<typeof schema>` / `z.input<typeof schema>`
 3. **React Hook Form** → `FieldErrors<T>`, `UseFormReturn<T>` 等
 4. **TMDb API** → `src/types/tmdb.ts` の型を使用

@@ -34,7 +34,7 @@ Tailwind v4 `@theme` 変数を使用 (`src/app/globals.css`):
 | ファイル | 役割 |
 |---------|------|
 | `src/types/index.ts` | ドメイン型（UI層で使うアプリ固有の型） |
-| `src/types/database.ts` | Supabase自動生成（Row/Insert/Update） |
+| `src/types/database.ts` | Drizzle スキーマから導出した Row 型 |
 | `src/types/tmdb.ts` | TMDb APIレスポンス定義 |
 
 Mapper (`src/lib/*/mappers.ts`) が各層間の変換を担う。
