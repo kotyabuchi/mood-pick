@@ -60,11 +60,11 @@ export function ProfileSetupGuard({
   // Profile incomplete — show setup page only (no nav)
   if (needsSetup) {
     if (isSetupPage) {
-      return <main>{children}</main>;
+      return <main className="flex-1 min-w-0">{children}</main>;
     }
     // Redirecting — show spinner (no nav)
     return (
-      <div className="flex items-center justify-center min-h-screen">
+      <div className="flex flex-1 items-center justify-center min-h-screen">
         <SpinnerGapIcon size={32} className="animate-spin text-gold" />
       </div>
     );
