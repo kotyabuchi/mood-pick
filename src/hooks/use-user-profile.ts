@@ -3,7 +3,7 @@
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 
-import { useSupabaseClient } from './use-supabase';
+import { useRpc } from './use-rpc';
 
 import { useAuth } from '@/context/auth-context';
 import {
@@ -16,8 +16,8 @@ import type { User } from '@/types';
 
 export function useUserProfile(userId?: string) {
   const { user } = useAuth();
-  const supabase = useSupabaseClient();
-  const api = useMemo(() => createFollowsApi(supabase), [supabase]);
+  const rpc = useRpc();
+  const api = useMemo(() => createFollowsApi(rpc), [rpc]);
 
   return useQuery({
     queryKey: [...followKeys.all, 'profile', userId] as const,

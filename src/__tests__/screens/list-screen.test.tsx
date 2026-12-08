@@ -24,8 +24,8 @@ vi.mock('@/context/auth-context', () => ({
   }),
 }));
 
-vi.mock('@/hooks/use-supabase', () => ({
-  useSupabaseClient: () => ({}),
+vi.mock('@/hooks/use-rpc', () => ({
+  useRpc: () => vi.fn(),
 }));
 
 const makeItem = (overrides: Partial<WatchlistItem>): WatchlistItem => ({

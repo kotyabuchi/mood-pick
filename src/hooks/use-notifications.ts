@@ -3,15 +3,15 @@
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 
-import { useSupabaseClient } from './use-supabase';
+import { useRpc } from './use-rpc';
 
 import { useAuth } from '@/context/auth-context';
 import { createNotificationsApi, notificationKeys } from '@/lib/notifications';
 
 export function useNotifications() {
   const { user } = useAuth();
-  const supabase = useSupabaseClient();
-  const api = useMemo(() => createNotificationsApi(supabase), [supabase]);
+  const rpc = useRpc();
+  const api = useMemo(() => createNotificationsApi(rpc), [rpc]);
 
   return useQuery({
     queryKey: notificationKeys.list(),
@@ -22,8 +22,8 @@ export function useNotifications() {
 
 export function useUnreadNotificationCount() {
   const { user } = useAuth();
-  const supabase = useSupabaseClient();
-  const api = useMemo(() => createNotificationsApi(supabase), [supabase]);
+  const rpc = useRpc();
+  const api = useMemo(() => createNotificationsApi(rpc), [rpc]);
 
   return useQuery({
     queryKey: notificationKeys.unreadCount(),

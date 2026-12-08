@@ -3,7 +3,7 @@
 import { useMemo } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { useSupabaseClient } from './use-supabase';
+import { useRpc } from './use-rpc';
 
 import { feedKeys } from '@/lib/activity';
 import { notificationKeys } from '@/lib/notifications';
@@ -23,8 +23,8 @@ interface SendRecommendationsInput {
 
 export function useSendRecommendations(userId?: string) {
   const queryClient = useQueryClient();
-  const supabase = useSupabaseClient();
-  const api = useMemo(() => createRecommendationsApi(supabase), [supabase]);
+  const rpc = useRpc();
+  const api = useMemo(() => createRecommendationsApi(rpc), [rpc]);
 
   return useMutation({
     mutationFn: (input: SendRecommendationsInput) => {

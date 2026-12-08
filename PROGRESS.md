@@ -21,12 +21,16 @@
 計画書: https://claude.ai/artifact/4PjX9g3em9MuFEKN7sZq13
 
 - [x] Phase 1: OpenNext で Workers に載せ替え (Supabase のまま) — workers.dev にデプロイ済み
-- [ ] Phase 2: D1 スキーマとサーバー側リポジトリ
+- [x] Phase 2: D1 スキーマとサーバー側リポジトリ
   - [x] Drizzle スキーマ (`src/db/schema.ts`) と初期マイグレーション (`drizzle/migrations/`)
   - [x] 認可込みリポジトリ (`src/lib/*/repository.ts`)。旧 RLS とトリガーをアプリ側に移植
   - [x] 認可テスト (Miniflare のローカル D1)
-  - [ ] `/api/db/*` とクライアント側 `api.ts` の差し替え (Phase 3 で認証と同時に)
-- [ ] Phase 3: Better Auth (Google ログインのみ) と R2 アバター
+- [x] Phase 3: Better Auth (Google ログインのみ) と R2 アバター
+  - [x] Better Auth (`src/lib/auth/`)。ALLOWED_EMAILS 以外はユーザー作成時に拒否、作成時に profiles 行を作る
+  - [x] `/api/rpc` (`src/lib/server/rpc.ts`) とクライアント側 `api.ts` の差し替え
+  - [x] アバター: `/api/avatar` (R2 に保存) と `/api/avatar/{userId}/{file}` (配信)
+  - [x] サインアップ・パスワード再設定・Supabase 関連コードの削除
+  - [x] デプロイを GitHub Actions から Cloudflare Workers Builds に移行
 - [ ] Phase 4: 本人データの移行と Supabase / Vercel の停止
 
 ## 既存DBテーブル

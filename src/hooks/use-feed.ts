@@ -3,15 +3,15 @@
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 
-import { useSupabaseClient } from './use-supabase';
+import { useRpc } from './use-rpc';
 
 import { useAuth } from '@/context/auth-context';
 import { createActivityApi, feedKeys } from '@/lib/activity';
 
 export function useFeed() {
   const { user } = useAuth();
-  const supabase = useSupabaseClient();
-  const api = useMemo(() => createActivityApi(supabase), [supabase]);
+  const rpc = useRpc();
+  const api = useMemo(() => createActivityApi(rpc), [rpc]);
 
   return useQuery({
     queryKey: feedKeys.list(),

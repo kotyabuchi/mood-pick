@@ -3,7 +3,7 @@
 import { useMemo } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { useSupabaseClient } from './use-supabase';
+import { useRpc } from './use-rpc';
 
 import { useAuth } from '@/context/auth-context';
 import { createFollowsApi, followKeys } from '@/lib/follows';
@@ -13,8 +13,8 @@ import type { User } from '@/types';
 export function useToggleFollow() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
-  const supabase = useSupabaseClient();
-  const api = useMemo(() => createFollowsApi(supabase), [supabase]);
+  const rpc = useRpc();
+  const api = useMemo(() => createFollowsApi(rpc), [rpc]);
 
   return useMutation({
     mutationFn: async ({

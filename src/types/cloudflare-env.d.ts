@@ -6,5 +6,11 @@ declare global {
   interface CloudflareEnv {
     DB: D1Database;
     AVATARS: R2Bucket;
+    // Secrets (wrangler secret put / GitHub Actions から登録)
+    BETTER_AUTH_SECRET?: string;
+    BETTER_AUTH_URL?: string;
+    GOOGLE_CLIENT_ID?: string;
+    GOOGLE_CLIENT_SECRET?: string;
+    ALLOWED_EMAILS?: string;
   }
 }

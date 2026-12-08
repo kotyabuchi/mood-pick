@@ -25,8 +25,8 @@ vi.mock('@/context/auth-context', () => ({
   useAuth: () => ({ user: mockUser }),
 }));
 
-vi.mock('@/hooks/use-supabase', () => ({
-  useSupabaseClient: () => ({}),
+vi.mock('@/hooks/use-rpc', () => ({
+  useRpc: () => vi.fn(),
 }));
 
 // Mutable mock state to allow per-test override
