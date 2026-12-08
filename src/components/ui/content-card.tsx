@@ -1,6 +1,7 @@
 'use client';
 
 import { memo } from 'react';
+import { CheckIcon } from '@phosphor-icons/react/ssr';
 import { m } from 'motion/react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -31,6 +32,8 @@ interface ContentCardProps {
   showRating?: boolean;
   showMemo?: boolean;
   showAddButton?: boolean;
+  /** 見たいリストに追加済みなら「追加」ボタンの代わりに「追加済み」を表示する */
+  isAdded?: boolean;
   onAddPress?: () => void;
 }
 
@@ -43,6 +46,7 @@ function ContentCardInner({
   showRating,
   showMemo,
   showAddButton,
+  isAdded,
   onAddPress,
 }: ContentCardProps) {
   const itemMemo = 'memo' in item ? (item as WatchlistItem).memo : null;
@@ -211,7 +215,13 @@ function ContentCardInner({
           </p>
         </div>
       </Link>
-      {showAddButton && (
+      {showAddButton && isAdded && (
+        <span className="ml-2 inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-text-secondary">
+          <CheckIcon size={14} weight="bold" aria-hidden="true" />
+          追加済み
+        </span>
+      )}
+      {showAddButton && !isAdded && (
         <button
           type="button"
           onClick={onAddPress}

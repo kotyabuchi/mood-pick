@@ -138,6 +138,21 @@ describe('ContentCard - list-item variant', () => {
     expect(onAddPress).toHaveBeenCalledTimes(1);
   });
 
+  it('isAddedがtrueの場合、追加ボタンの代わりに「追加済み」が表示される', () => {
+    const onAddPress = vi.fn();
+    render(
+      <ContentCard
+        item={mockContent}
+        variant="list-item"
+        showAddButton
+        isAdded
+        onAddPress={onAddPress}
+      />,
+    );
+    expect(screen.getByText('追加済み')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: '追加' })).toBeNull();
+  });
+
   it('showAddButtonがfalseの場合、追加ボタンが表示されない', () => {
     render(<ContentCard item={mockContent} variant="list-item" />);
     expect(screen.queryByText('追加')).not.toBeInTheDocument();

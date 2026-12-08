@@ -1,6 +1,13 @@
 'use client';
 
-import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import {
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { MagnifyingGlassIcon, XCircleIcon } from '@phosphor-icons/react/ssr';
 import { m } from 'motion/react';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -16,9 +23,21 @@ import { ContentCardSkeleton, FORCE_SKELETON } from '@/components/ui/skeletons';
 import { AttentionLevels, Durations, Moods } from '@/constants/theme';
 import { useDebounce } from '@/hooks/use-debounce';
 import { useTmdbSearch } from '@/hooks/use-tmdb-search';
+import { useWatchlist } from '@/hooks/use-watchlist';
 import { cn } from '@/lib/cn';
 
-import type { AttentionLevelId, Content, DurationId, MoodId } from '@/types';
+import type {
+  AttentionLevelId,
+  Content,
+  ContentType,
+  DurationId,
+  MoodId,
+} from '@/types';
+
+/** アニメは TMDb 上は tv なので、検索結果と見たいリストの照合では同一視する */
+function contentKey(tmdbId: number, type: ContentType) {
+  return `${type === 'anime' ? 'tv' : type}:${tmdbId}`;
+}
 
 function SearchContent() {
   const router = useRouter();
@@ -46,6 +65,14 @@ function SearchContent() {
   const debouncedQuery = useDebounce(searchQuery, 300);
   const isTextMode = searchQuery.length > 0;
   const { results, isLoading, error } = useTmdbSearch(debouncedQuery);
+  const { data: watchlist } = useWatchlist();
+  const addedKeys = useMemo(
+    () =>
+      new Set(
+        (watchlist ?? []).map((item) => contentKey(item.tmdbId, item.type)),
+      ),
+    [watchlist],
+  );
 
   const handleMoodToggle = useCallback((moodId: MoodId) => {
     setSelectedMoods((prev) =>
@@ -146,6 +173,7 @@ function SearchContent() {
               item={item}
               variant="list-item"
               showAddButton
+              isAdded={addedKeys.has(contentKey(item.tmdbId, item.type))}
               onAddPress={() => setAddDialogContent(item)}
             />
           ))}
