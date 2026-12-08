@@ -1,6 +1,5 @@
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
-import { APIError } from 'better-auth/api';
 import { nextCookies } from 'better-auth/next-js';
 
 import { isAllowedEmail } from './allowed-emails';
@@ -47,9 +46,12 @@ function createAuth(env: AuthEnv) {
         create: {
           before: async (user) => {
             if (!isAllowedEmail(user.email, env.ALLOWED_EMAILS)) {
-              throw new APIError('FORBIDDEN', {
-                message: 'このアカウントではログインできません',
-              });
+              // throw すると OAuth コールバックで生の JSON が表示されるため、false を返して
+              // errorCallbackURL (/login?error=unable_to_create_user) へリダイレクトさせる
+              console.warn(
+                `[auth] sign-up rejected (ALLOWED_EMAILS ${env.ALLOWED_EMAILS ? 'is set' : 'is NOT set'})`,
+              );
+              return false;
             }
             return { data: user };
           },
