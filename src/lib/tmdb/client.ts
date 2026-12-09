@@ -62,6 +62,18 @@ export async function searchMulti(
 }
 
 /**
+ * 今週話題の映画 Top10 — Route Handler 経由
+ */
+export async function getTrendingMovies(
+  signal?: AbortSignal,
+): Promise<Content[]> {
+  const data = await tmdbRouteHandlerFetch<{
+    results: TmdbSearchMovieResult[];
+  }>('/api/tmdb/trending', signal);
+  return data.results.map(mapSearchMovieToContent);
+}
+
+/**
  * 映画詳細取得 — Route Handler 経由
  */
 export async function getMovieDetail(
