@@ -12,6 +12,7 @@ import { MagnifyingGlassIcon, XCircleIcon } from '@phosphor-icons/react/ssr';
 import { m } from 'motion/react';
 import { useRouter, useSearchParams } from 'next/navigation';
 
+import { TrendingTop10Section } from '@/components/search/trending-top10';
 import { AddToWatchlistDialog } from '@/components/ui/add-to-watchlist-dialog';
 import { AttentionChip } from '@/components/ui/attention-chip';
 import { ContentCard } from '@/components/ui/content-card';
@@ -268,6 +269,13 @@ function SearchContent() {
             見たいリストから探す
           </m.button>
         </div>
+      )}
+
+      {!isTextMode && (
+        <TrendingTop10Section
+          isAdded={(item) => addedKeys.has(contentKey(item.tmdbId, item.type))}
+          onAddPress={setAddDialogContent}
+        />
       )}
 
       <AddToWatchlistDialog
