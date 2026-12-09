@@ -128,3 +128,11 @@ export interface AuthUser {
   emailVerified: boolean;
   createdAt: string;
 }
+
+/** 配信サービス (TMDb watch providers の見放題を広告付きプラン等でまとめたもの) */
+export interface WatchProviderSummary {
+  /** まとめ用のキー (広告付きプランの表記を除いたサービス名) */
+  id: string;
+  name: string;
+  logoPath: string;
+}

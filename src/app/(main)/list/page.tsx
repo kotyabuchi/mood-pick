@@ -13,12 +13,15 @@ import { HeaderActions } from '@/components/layout/header-actions';
 import { ContentCard } from '@/components/ui/content-card';
 import { EmptyState } from '@/components/ui/empty-state';
 import { FadeInItem } from '@/components/ui/fade-in-item';
+import { ProviderFilter } from '@/components/ui/provider-filter';
 import { SectionDivider } from '@/components/ui/section-divider';
 import { FORCE_SKELETON, ListPageSkeleton } from '@/components/ui/skeletons';
 import { TabBarSegment } from '@/components/ui/tab-bar-segment';
+import { useListProviderFilter } from '@/hooks/use-list-provider-filter';
 import { useWatchlist, useWatchlistStats } from '@/hooks/use-watchlist';
 import { daysUntil } from '@/lib/utils';
 
+import type { ReactNode } from 'react';
 import type { WatchlistSortOption } from '@/types';
 
 const TABS = [
@@ -35,6 +38,61 @@ const SORT_LABELS: Record<WatchlistSortOption, string> = {
 
 function getDefaultSort(tab: string): WatchlistSortOption {
   return tab === 'watched' ? 'watched_at' : 'created_at';
+}
+
+function ProviderLoadingCards() {
+  return (
+    <output
+      className="block space-y-2.5 animate-pulse lg:col-span-2 lg:grid lg:grid-cols-2 lg:gap-x-4 lg:gap-y-3.5 lg:space-y-0"
+      aria-label="配信情報を読み込み中"
+    >
+      {Array.from({ length: 4 }, (_, i) => (
+        <div
+          key={`provider-loading-${i.toString()}`}
+          className="h-[98px] rounded-sm bg-surface-light"
+        />
+      ))}
+    </output>
+  );
+}
+
+function ProviderEmptyState({ onClear }: { onClear: () => void }) {
+  return (
+    <div className="rounded-sm border border-dashed border-border px-3 py-10 text-center lg:col-span-2">
+      <p className="mb-1.5 font-serif text-[17px] font-extrabold text-text-primary">
+        選んだ配信サイトで見られる作品はありません
+      </p>
+      <p className="mb-4 text-xs text-text-secondary">
+        別のサイトを選ぶか、絞り込みを解除してください
+      </p>
+      <button
+        type="button"
+        onClick={onClear}
+        className="text-[13px] font-bold text-gold hover:text-gold-light"
+      >
+        絞り込みを解除
+      </button>
+    </div>
+  );
+}
+
+interface ProviderFilteredBodyProps {
+  isWaiting: boolean;
+  isEmpty: boolean;
+  onClear: () => void;
+  children: ReactNode;
+}
+
+/** 絞り込み中の読み込み・0件の表示を切り替える */
+function ProviderFilteredBody({
+  isWaiting,
+  isEmpty,
+  onClear,
+  children,
+}: ProviderFilteredBodyProps) {
+  if (isWaiting) return <ProviderLoadingCards />;
+  if (isEmpty) return <ProviderEmptyState onClear={onClear} />;
+  return <>{children}</>;
 }
 
 export default function ListPage() {
@@ -70,6 +128,19 @@ export default function ListPage() {
 
   const isLoading = wantLoading || watchingLoading || watchedLoading;
 
+  const providerFilter = useListProviderFilter(
+    activeTab,
+    wantItems,
+    watchingItems,
+  );
+  const {
+    filteredWant,
+    filteredWatching,
+    getProviders,
+    isWaiting: waitingForProviders,
+    clear,
+  } = providerFilter;
+
   const tabs = useMemo(
     () =>
       TABS.map((tab) => ({
@@ -94,7 +165,7 @@ export default function ListPage() {
 
   const urgentItems = useMemo(
     () =>
-      wantItems.filter((i) =>
+      filteredWant.filter((i) =>
         i.streaming.some(
           (s) =>
             s.expiresAt &&
@@ -102,12 +173,12 @@ export default function ListPage() {
             daysUntil(s.expiresAt) >= 0,
         ),
       ),
-    [wantItems],
+    [filteredWant],
   );
 
   const normalWantItems = useMemo(
-    () => wantItems.filter((i) => !urgentItems.includes(i)),
-    [wantItems, urgentItems],
+    () => filteredWant.filter((i) => !urgentItems.includes(i)),
+    [filteredWant, urgentItems],
   );
 
   if (FORCE_SKELETON || isLoading) {
@@ -170,6 +241,19 @@ export default function ListPage() {
         </div>
       </div>
 
+      {providerFilter.isFilterable && providerFilter.options.length > 0 && (
+        <ProviderFilter
+          options={providerFilter.options}
+          selectedIds={providerFilter.activeIds}
+          activeNames={providerFilter.activeNames}
+          matchCount={
+            (activeTab === 'watching' ? filteredWatching : filteredWant).length
+          }
+          onToggle={providerFilter.toggle}
+          onClear={clear}
+        />
+      )}
+
       <m.div
         key={activeTab}
         initial={{ opacity: 0, x: 12 }}
@@ -188,7 +272,11 @@ export default function ListPage() {
               />
             </div>
           ) : (
-            <>
+            <ProviderFilteredBody
+              isWaiting={waitingForProviders}
+              isEmpty={filteredWant.length === 0}
+              onClear={clear}
+            >
               {urgentItems.length > 0 && (
                 <>
                   <div className="lg:col-span-2">
@@ -200,6 +288,7 @@ export default function ListPage() {
                         item={item}
                         variant="horizontal"
                         showExpiration
+                        providers={getProviders(item)}
                       />
                     </FadeInItem>
                   ))}
@@ -214,10 +303,11 @@ export default function ListPage() {
                     item={item}
                     variant="horizontal"
                     showExpiration
+                    providers={getProviders(item)}
                   />
                 </FadeInItem>
               ))}
-            </>
+            </ProviderFilteredBody>
           ))}
 
         {activeTab === 'watching' &&
@@ -231,11 +321,22 @@ export default function ListPage() {
               />
             </div>
           ) : (
-            watchingItems.map((item, index) => (
-              <FadeInItem key={item.watchlistId} index={index}>
-                <ContentCard item={item} variant="horizontal" showMemo />
-              </FadeInItem>
-            ))
+            <ProviderFilteredBody
+              isWaiting={waitingForProviders}
+              isEmpty={filteredWatching.length === 0}
+              onClear={clear}
+            >
+              {filteredWatching.map((item, index) => (
+                <FadeInItem key={item.watchlistId} index={index}>
+                  <ContentCard
+                    item={item}
+                    variant="horizontal"
+                    showMemo
+                    providers={getProviders(item)}
+                  />
+                </FadeInItem>
+              ))}
+            </ProviderFilteredBody>
           ))}
 
         {activeTab === 'watched' &&
