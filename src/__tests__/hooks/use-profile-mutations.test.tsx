@@ -27,9 +27,7 @@ const mockUpdatedProfile: ProfileRow = {
 const mockProfileApi = {
   updateProfile: vi.fn().mockResolvedValue(mockUpdatedProfile),
   checkHandleAvailable: vi.fn().mockResolvedValue(true),
-  uploadAvatar: vi
-    .fn()
-    .mockResolvedValue('/api/avatar/user-1/1.jpg'),
+  uploadAvatar: vi.fn().mockResolvedValue('/api/avatar/user-1/1.jpg'),
 };
 
 vi.mock('@/lib/profile', () => ({
@@ -98,9 +96,7 @@ describe('useUploadAvatar', () => {
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
     expect(mockProfileApi.uploadAvatar).toHaveBeenCalledWith('user-1', file);
-    expect(result.current.data).toBe(
-      '/api/avatar/user-1/1.jpg',
-    );
+    expect(result.current.data).toBe('/api/avatar/user-1/1.jpg');
   });
 });
 

@@ -21,6 +21,7 @@ import type {
   MoodId,
   SearchResult,
   WatchlistItem,
+  WatchProviderSummary,
 } from '@/types';
 
 interface ContentCardProps {
@@ -35,6 +36,8 @@ interface ContentCardProps {
   /** 見たいリストに追加済みなら「追加」ボタンの代わりに「追加済み」を表示する */
   isAdded?: boolean;
   onAddPress?: () => void;
+  /** 見放題で見られる配信サービス (horizontal のみ表示) */
+  providers?: WatchProviderSummary[];
 }
 
 function ContentCardInner({
@@ -48,6 +51,7 @@ function ContentCardInner({
   showAddButton,
   isAdded,
   onAddPress,
+  providers,
 }: ContentCardProps) {
   const itemMemo = 'memo' in item ? (item as WatchlistItem).memo : null;
   const rating = 'rating' in item ? (item as WatchlistItem).rating : null;
@@ -107,6 +111,25 @@ function ContentCardInner({
                     ),
                   )}
                 </div>
+              )}
+              {providers && providers.length > 0 && (
+                <ul
+                  aria-label="見放題で見られる配信サイト"
+                  className="flex flex-wrap gap-1"
+                >
+                  {providers.map((provider) => (
+                    <li key={provider.id}>
+                      <Image
+                        src={`https://image.tmdb.org/t/p/w92${provider.logoPath}`}
+                        alt={provider.name}
+                        title={provider.name}
+                        width={20}
+                        height={20}
+                        className="size-5 rounded-[4px]"
+                      />
+                    </li>
+                  ))}
+                </ul>
               )}
               {showMemo && itemMemo && (
                 <p className="text-xs text-ink-muted line-clamp-1">

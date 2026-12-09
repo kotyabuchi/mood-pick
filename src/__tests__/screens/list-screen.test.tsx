@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import ListPage from '@/app/(main)/list/page';
 
-import type { WatchlistItem } from '@/types';
+import type { WatchlistItem, WatchProviderSummary } from '@/types';
 
 vi.mock('@/components/layout/header-actions', () => ({
   HeaderActions: () => null,
@@ -77,6 +77,33 @@ const mockUseWatchlist = vi.fn();
 const mockUseWatchlistStats = vi
   .fn()
   .mockReturnValue({ data: { want: 1, watching: 1, watched: 1, dropped: 0 } });
+
+const NETFLIX: WatchProviderSummary = {
+  id: 'Netflix',
+  name: 'Netflix',
+  logoPath: '/netflix.png',
+};
+const PRIME: WatchProviderSummary = {
+  id: 'Amazon Prime Video',
+  name: 'Amazon Prime Video',
+  logoPath: '/prime.png',
+};
+
+const mockProviders = new Map<string, WatchProviderSummary[]>();
+const mockProvidersLoading = { value: false };
+
+vi.mock('@/hooks/use-list-watch-providers', () => ({
+  useListWatchProviders: (items: WatchlistItem[]) => {
+    const providersByItem = new Map<string, WatchProviderSummary[]>();
+    for (const item of items) {
+      providersByItem.set(
+        item.watchlistId,
+        mockProviders.get(item.watchlistId) ?? [],
+      );
+    }
+    return { providersByItem, isLoading: mockProvidersLoading.value };
+  },
+}));
 
 vi.mock('@/hooks/use-watchlist', () => ({
   useWatchlist: (...args: unknown[]) => mockUseWatchlist(...args),
@@ -179,5 +206,95 @@ describe('ListPage — 並び替え', () => {
     );
     const lastWantCall = wantCalls[wantCalls.length - 1];
     expect(lastWantCall[1]).toEqual({ sortBy: 'title' });
+  });
+});
+
+describe('ListPage — 配信サイトで絞り込み', () => {
+  const filterWantItems = [
+    makeItem({ watchlistId: 'wl-a', tmdbId: 10, title: 'ネトフリ映画' }),
+    makeItem({ watchlistId: 'wl-b', tmdbId: 11, title: 'プライム映画' }),
+    makeItem({ watchlistId: 'wl-c', tmdbId: 12, title: '両方映画' }),
+    makeItem({ watchlistId: 'wl-d', tmdbId: 13, title: '配信なし映画' }),
+  ];
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    window.localStorage.clear();
+    mockProvidersLoading.value = false;
+    mockProviders.clear();
+    mockProviders.set('wl-a', [NETFLIX]);
+    mockProviders.set('wl-b', [PRIME]);
+    mockProviders.set('wl-c', [NETFLIX, PRIME]);
+    mockUseWatchlist.mockImplementation((status: string) => {
+      if (status === 'want') return { data: filterWantItems, isLoading: false };
+      if (status === 'watching')
+        return { data: watchingItems, isLoading: false };
+      return { data: watchedItems, isLoading: false };
+    });
+  });
+
+  it('リストの作品がある配信サイトだけを作品数つきで表示する', () => {
+    render(<ListPage />);
+
+    expect(
+      screen.getByRole('button', { name: 'Netflix（2作品）' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Amazon Prime Video（2作品）' }),
+    ).toBeInTheDocument();
+  });
+
+  it('選んだ配信サイトのどれかで見られる作品だけを表示する', async () => {
+    const user = userEvent.setup();
+    render(<ListPage />);
+
+    await user.click(screen.getByRole('button', { name: 'Netflix（2作品）' }));
+
+    expect(screen.getByText('ネトフリ映画')).toBeInTheDocument();
+    expect(screen.getByText('両方映画')).toBeInTheDocument();
+    expect(screen.queryByText('プライム映画')).not.toBeInTheDocument();
+    expect(screen.queryByText('配信なし映画')).not.toBeInTheDocument();
+    expect(screen.getByText(/Netflixで見られる 2 作品/)).toBeInTheDocument();
+
+    await user.click(
+      screen.getByRole('button', { name: 'Amazon Prime Video（2作品）' }),
+    );
+    expect(screen.getByText('プライム映画')).toBeInTheDocument();
+    expect(screen.queryByText('配信なし映画')).not.toBeInTheDocument();
+  });
+
+  it('解除すると全作品に戻る', async () => {
+    const user = userEvent.setup();
+    render(<ListPage />);
+
+    await user.click(screen.getByRole('button', { name: 'Netflix（2作品）' }));
+    await user.click(screen.getAllByRole('button', { name: '解除' })[0]);
+
+    expect(screen.getByText('配信なし映画')).toBeInTheDocument();
+  });
+
+  it('選んだ配信サイトを保存し、次に開いた時も復元する', async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(<ListPage />);
+    await user.click(screen.getByRole('button', { name: 'Netflix（2作品）' }));
+    unmount();
+
+    render(<ListPage />);
+
+    expect(
+      screen.getByRole('button', { name: 'Netflix（2作品）' }),
+    ).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.queryByText('プライム映画')).not.toBeInTheDocument();
+  });
+
+  it('「見た」タブには絞り込みを表示しない', async () => {
+    const user = userEvent.setup();
+    render(<ListPage />);
+
+    await user.click(screen.getByRole('tab', { name: /^見た \d/ }));
+
+    expect(
+      screen.queryByRole('region', { name: '配信サイトで絞り込み' }),
+    ).not.toBeInTheDocument();
   });
 });
