@@ -5,6 +5,7 @@ import { m } from 'motion/react';
 import Image from 'next/image';
 import Link from 'next/link';
 
+import { useTrendingMovies } from '@/hooks/use-trending-movies';
 import { cn } from '@/lib/cn';
 
 import type { Content } from '@/types';
@@ -15,6 +16,28 @@ interface TrendingTop10Props {
   isError: boolean;
   isAdded: (item: Content) => boolean;
   onAddPress: (item: Content) => void;
+}
+
+interface TrendingTop10SectionProps {
+  isAdded: (item: Content) => boolean;
+  onAddPress: (item: Content) => void;
+}
+
+/** データ取得込みの Top10 セクション */
+export function TrendingTop10Section({
+  isAdded,
+  onAddPress,
+}: TrendingTop10SectionProps) {
+  const { data, isLoading, isError } = useTrendingMovies();
+  return (
+    <TrendingTop10
+      items={data}
+      isLoading={isLoading}
+      isError={isError}
+      isAdded={isAdded}
+      onAddPress={onAddPress}
+    />
+  );
 }
 
 /** 探す画面の「今週の話題作 Top10」。スマホは横スクロール、PC は5列×2段 */

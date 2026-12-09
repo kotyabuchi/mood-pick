@@ -12,7 +12,7 @@ import { MagnifyingGlassIcon, XCircleIcon } from '@phosphor-icons/react/ssr';
 import { m } from 'motion/react';
 import { useRouter, useSearchParams } from 'next/navigation';
 
-import { TrendingTop10 } from '@/components/search/trending-top10';
+import { TrendingTop10Section } from '@/components/search/trending-top10';
 import { AddToWatchlistDialog } from '@/components/ui/add-to-watchlist-dialog';
 import { AttentionChip } from '@/components/ui/attention-chip';
 import { ContentCard } from '@/components/ui/content-card';
@@ -24,7 +24,6 @@ import { ContentCardSkeleton, FORCE_SKELETON } from '@/components/ui/skeletons';
 import { AttentionLevels, Durations, Moods } from '@/constants/theme';
 import { useDebounce } from '@/hooks/use-debounce';
 import { useTmdbSearch } from '@/hooks/use-tmdb-search';
-import { useTrendingMovies } from '@/hooks/use-trending-movies';
 import { useWatchlist } from '@/hooks/use-watchlist';
 import { cn } from '@/lib/cn';
 
@@ -67,7 +66,6 @@ function SearchContent() {
   const debouncedQuery = useDebounce(searchQuery, 300);
   const isTextMode = searchQuery.length > 0;
   const { results, isLoading, error } = useTmdbSearch(debouncedQuery);
-  const trending = useTrendingMovies();
   const { data: watchlist } = useWatchlist();
   const addedKeys = useMemo(
     () =>
@@ -274,10 +272,7 @@ function SearchContent() {
       )}
 
       {!isTextMode && (
-        <TrendingTop10
-          items={trending.data}
-          isLoading={trending.isLoading}
-          isError={trending.isError}
+        <TrendingTop10Section
           isAdded={(item) => addedKeys.has(contentKey(item.tmdbId, item.type))}
           onAddPress={setAddDialogContent}
         />
